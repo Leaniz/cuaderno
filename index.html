@@ -135,6 +135,10 @@
   .chk{display:flex; align-items:center; gap:9px; margin-top:12px; font-size:14px}
   .chk input{width:20px; height:20px; flex:none}
   .num{font-family:var(--serif); font-size:17px}
+  .geargroup{display:flex; align-items:baseline; gap:10px; padding:4px 0; border-bottom:1px solid var(--line)}
+  .geargroup:last-child{border-bottom:0}
+  .geargroup .chips{margin:4px 0; flex:1}
+  .geartype{width:84px; flex:none; font-size:12px; color:var(--ink2); line-height:1.25}
   .grindcard{display:flex; align-items:center; gap:12px}
   .grindpos{font-family:var(--serif); font-size:44px; line-height:1; min-width:56px; text-align:center; color:var(--accent)}
   .grindcard .btn{min-width:44px; min-height:44px; font-size:20px; padding:0}
@@ -608,11 +612,22 @@ function planRows(b){
     '<input type="text" value="'+(p.endT!=null?fmt(p.endT):'')+'" data-bindtime="plan.'+i+'.endT" placeholder="fin">'+
     '<button class="xbtn" data-act="delStep" data-i="'+i+'">✕</button></div>').join('');
 }
+/* Equipo agrupado por tipo, para que se vea qué es cada cosa. El tipo es
+   texto libre, así que se agrupa sin mirar mayúsculas ni tildes. */
+function gearGroups(){
+  const groups=[], idx={};
+  const order=k=>{ const n=EQUIP_TYPES.findIndex(t=>norm(t)===k); return n<0?EQUIP_TYPES.length:n; };
+  S.equip.forEach(g=>{ const label=(g.type||'Otro').trim()||'Otro', k=norm(label);
+    if(idx[k]==null){ idx[k]=groups.length; groups.push({k, label, items:[]}); }
+    groups[idx[k]].items.push(g); });
+  return groups.map((g,n)=>[order(g.k),n,g]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);
+}
 function gearChips(b){
   if(!S.equip.length) return '<div class="muted">Sin equipo registrado — añádelo en la pestaña <b>Equipo</b> (molinillo, dripper, filtros, hervidor…).</div>';
-  return '<div class="chips">'+S.equip.map(g=>
-    '<button class="chip'+(b.gearIds.includes(g.id)?' on':'')+'" data-act="gearTog" data-id="'+g.id+'">'+
-    esc(g.name)+'</button>').join('')+'</div>';
+  return '<div class="geargroups">'+gearGroups().map(gr=>
+    '<div class="geargroup"><div class="geartype">'+esc(gr.label)+'</div><div class="chips">'+gr.items.map(g=>
+      '<button class="chip'+(b.gearIds.includes(g.id)?' on':'')+'" data-act="gearTog" data-id="'+g.id+'">'+
+      esc(g.name)+'</button>').join('')+'</div></div>').join('')+'</div>';
 }
 function guia(){
   return '<details class="guia"><summary>Guía rápida (reglas de oro)</summary><ul>'+
