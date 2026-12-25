@@ -27,6 +27,7 @@ Everything lives in `index.html`. No bundler, no node_modules, no build.
 - Timer: `plan[]` (the target pours) and `events[]` (the same steps with `actualT`), each step `{label, targetW, startT, endT}`; plus `startedAt`, `endedAt`, `drawdownT`.
 - Tasting: `scores` (the 8 `AXES`, or `null`), `desc` (the 5 `DESCS` texts in sensory order), `wheel[]` (flavour words from `WHEEL`), `notes`, `blind`.
 - `prediction` is written in setup and locked when the timer starts; `predictionReview` is written after tasting.
+- `rating`: the overall verdict of the cup, 0–10 or `null`. `0` is a real rating, so test with `hasRating(b)`, never truthiness. It rates how good the cup was, not how good the brew was for that coffee.
 
 **Bean** (`S.beans[]`): name, `roaster`, `producer`, `origin`, `altitude`, roast date, bag `notes`, and purchase data (`channel`, `buyDate`, `price`, `currency`, `bagWeight`). `beanRemain()` estimates the grams left from `bagWeight` minus the doses of `propia` brews plus `adjustG`. `finished` hides the bean from new brews.
 
@@ -37,6 +38,16 @@ Everything lives in `index.html`. No bundler, no node_modules, no build.
 **Changing the data model**: add the new field to `newBrew()` **and** `newExt()` (or the bean/equipment form), add an additive default to `migrate()`, and bump `SCHEMA` plus the table in `backups/LEEME.md` when old data needs a rewrite. `migrate()` must keep accepting every older backup.
 
 `coffeeNum` is not guaranteed unique: two brews share number 101, and this is left as is. Use `id` as the key.
+
+## Ratings, Best Brew, Recipe vs Execution
+
+Half of the brews have no radar, and in the radar good traits and bitterness often rise together, so a calculation cannot find the best brew. The one-touch `rating` is the verdict.
+
+- `bestBrew(beanId)`: highest rating; ties go to the better radar (`radarNet`: mean of sweetness, flavour, aroma, aftertaste, minus bitterness), then the newest. With no ratings it falls back to `radarNet` and the UI says it is an estimate.
+- `bestCard(b)` in setup shows the best brew's settings and "Usar estos ajustes" (`useBrew`). It shows no old notes or radar values (blind tasting); those are in the comparison sheet (`recipeSheet`), opened on purpose from setup or from "Recetas" in the Beans tab.
+- Three features are **on trial**; Javier will decide later which to keep: (A) `execHtml`, one execution line per brew, measured against his own median (`execBase`), not against the plan; (B) `useBrew` with `data-done`, which copies the plan as executed (`planAsDone`) and is offered only when `diverged(b)`; (C) `paramTable`, the mean rating per value of grind, ratio, dose and temperature.
+- `rankHtml` in the Beans tab ranks coffees: "media" (all rated cups) and "techo" (mean of the 3 best).
+- Ratings given before 2026-12-25 were proposed by Claude from Javier's comments and radars and calibrated with him. For radar-only brews: `20 × mean(sweet, flavour, aroma, aftertaste) − 2.5 × bitter − 6`. Brews with a cold or bad palate were left empty.
 
 ## Photos
 
