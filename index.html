@@ -301,6 +301,13 @@
   .adj .mid{flex:1; min-width:0; text-align:center; font-size:12px; color:var(--ink2); line-height:1.1}
   .adj input{width:100%; border:0; background:transparent; text-align:center; font-size:22px; font-weight:700; padding:2px 0; font-variant-numeric:tabular-nums}
   .live .tapbtn{min-height:120px; font-size:28px; border-radius:24px}
+  .live .tapbtn.start{min-height:168px; font-size:40px; margin-bottom:8px}
+  .live .tapbtn.start small{font-size:17px}
+  .phase[data-ph="ready"]{border-color:var(--accent); min-height:190px}
+  .readyhd{text-align:center; margin:0 0 12px} .readyhd>b{font-family:var(--serif); font-size:19px; font-weight:600}
+  .kit{display:flex; gap:8px; margin:10px 0 6px} .kit span{flex:1; font-size:13px; color:var(--ink2)}
+  .kit b{display:block; font-family:var(--round); font-size:22px; line-height:1.2; color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .readyhd .sub b{color:var(--accent-t)}
   .live .tapbtn small{display:block; font-size:15px; font-weight:600; opacity:.9; margin-top:2px}
   .ratebig .rate button{min-height:56px; font-size:17px}
   .numsline{font-family:var(--round); font-weight:700; font-size:17px; font-variant-numeric:tabular-nums}
@@ -482,7 +489,7 @@ const gear=id=>S.equip.find(g=>g.id===id);
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const fmt=t=>{ if(t==null||isNaN(t)) return '–'; t=Math.round(t); return Math.floor(t/60)+':'+String(t%60).padStart(2,'0'); };
 const parseT=str=>{ const m=/^(\d+):([0-5]?\d)$/.exec((str||'').trim()); return m? (+m[1])*60+(+m[2]) : null; };
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{ const d=new Date(), p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); };
 const dpr=(roast,d)=>{ if(!roast) return null; return Math.round((new Date(d||today())-new Date(roast))/86400000); };
 const isQuick=b=>b.status==='scored' && !!b.quick;
 /* --- posición del molinillo ---
@@ -850,17 +857,20 @@ function planAsDone(b){
     return p; });
 }
 /* (C) Nota media por valor de un ajuste, para un grano. */
-function byParam(bid, key){
+function byParam(bid, key, met){
   const g={};
-  beanBrews(bid).filter(hasRating).forEach(b=>{ const v=String(b[key]==null?'':b[key]); if(v==='') return;
+  beanBrews(bid).filter(b=>hasRating(b) && norm(b.method)===met).forEach(b=>{ const v=String(b[key]==null?'':b[key]); if(v==='') return;
     (g[v]=g[v]||[]).push(b.rating); });
   return Object.keys(g).map(v=>({v, n:g[v].length, avg:g[v].reduce((x,y)=>x+y,0)/g[v].length}))
     .sort((a,b)=>(numOrNull(a.v)||0)-(numOrNull(b.v)||0));
 }
+/* Nunca se mezclan métodos: 36 g en prensa y 20 g en V60 no son comparables. */
 function paramTable(bid){
-  let h='';
+  const ms={}; beanBrews(bid).filter(hasRating).forEach(b=>{ ms[norm(b.method)]=b.method; });
+  let h=''; const many=Object.keys(ms).length>1;
+  Object.keys(ms).forEach(met=>{ const h0=h; h='';
   [['grindSetting','Molienda'],['ratio','Ratio 1:'],['dose','Dosis g'],['temp','Temp °C']].forEach(k=>{
-    const T=byParam(bid,k[0]); if(T.length<2) return;
+    const T=byParam(bid,k[0],met); if(T.length<2) return;
     const solid=T.filter(t=>t.n>=2).sort((a,b)=>b.avg-a.avg);
     let tip='';
     if(solid.length>=2 && solid[0].avg-solid[1].avg>=1)
@@ -869,6 +879,7 @@ function paramTable(bid){
     h+='<div style="margin-top:8px"><div class="small"><b>'+k[1]+'</b></div><div class="ptab">'+
       T.map(t=>'<span'+(t.n<2?' class="thin"':'')+'><b>'+esc(t.v)+'</b> '+coma(t.avg)+' <small>('+t.n+')</small></span>').join('')+'</div>'+tip+'</div>';
   });
+  h=h0+(h&&many?'<div style="margin-top:12px;font-weight:600">'+esc(ms[met])+'</div>':'')+h; });
   return h? '<div class="card"><div class="small">Nota media por valor. Entre paréntesis, cuántas tazas.</div>'+h+
     '<div class="muted" style="margin-top:6px">Con una sola taza el número dice poco.</div></div>' : '';
 }
@@ -1442,7 +1453,7 @@ function vSetup(b){
       '<textarea data-bind="prediction" placeholder="¿Qué esperas que este cambio haga en la taza?">'+esc(b.prediction)+'</textarea>')+
   '</div>'+
   '<div style="text-align:center;margin-top:8px"><button class="btn ghost danger" data-act="abort">Descartar</button></div>'+
-  foot('<button class="btn primary grow" data-act="go">Arrancar el tiempo</button>');
+  foot('<button class="btn primary grow" data-act="toLive">Todo listo</button>');
 }
 
 function vSetupExt(b){
@@ -1469,16 +1480,31 @@ function closeBrew(){
   b.blind = scoredOf(b.beanId).filter(x=>x.id!==b.id).length>0 || !!(bean(b.beanId)||{}).bagNotes;
   save(); return b;
 }
+/* «Listo»: el mismo temporizador, parado. Dice qué va a pasar y qué hay que
+   tener preparado. El reloj solo arranca con el botón grande. */
+function vReady(b){
+  const cur=b.events[0], nx=b.events[1], wd=cur&&cur.targetW!=null, gh=grindHint(b), be=bean(b.beanId);
+  const it=[['Café',b.dose?coma(b.dose)+' g':''],['Molienda',b.grindSetting],['Agua',b.water?coma(b.water)+' g':''],['Temp',b.temp?b.temp+' °C':'']].filter(x=>x[1]!==''&&x[1]!=null);
+  return '<div class="live"><div class="livetop"><button class="icbtn" data-act="toSetup" style="justify-content:flex-start">'+ICO.back+'Receta</button>'+
+    '<div id="clock">0:00</div><span style="width:84px"></span></div>'+
+    '<div class="readyhd"><b>'+esc(be?be.name:brewTitle(b))+'</b><div class="kit">'+it.map(x=>'<span>'+x[0]+'<b>'+esc(x[1])+'</b></span>').join('')+'</div>'+
+      (gh?'<div class="sub">Molinillo: '+gh+'</div>':'')+'</div>'+
+    '<div class="phase" id="nextcard" data-ph="ready"><div class="lbl">'+(wd?'Primero, vierte hasta':'Primero')+'</div>'+
+      (cur?'<div class="big'+(wd?'':' word')+'">'+(wd?cur.targetW+'<small>g</small>':esc(cur.label))+'</div>'+(wd?'<div class="what">'+esc(cur.label)+(cur.endT!=null?', hasta '+fmt(cur.endT):'')+'</div>':''):'<div class="big word">Sin pasos en el plan</div>')+'</div>'+
+    '<div class="after">'+(nx?'<span>Después, a '+fmt(nx.startT)+(nx.targetW==null?': '+esc(nx.label):'')+'</span>'+(nx.targetW!=null?'<b>'+nx.targetW+' g</b>':''):'')+'</div>'+
+    '<button class="tapbtn start" data-act="startT"><span>Arrancar<small>toca y empieza a verter</small></span></button></div>';
+}
 /* El temporizador llena la pantalla: una fase por color, un número enorme (el
    peso al que hay que llegar) y un botón abajo. */
 function vLive(b){
-  const i=doneIdx(b), cur=b.events[i], nx=b.events[i+1], started=!!b.startedAt, done=b.events.filter(e=>e.actualT!=null);
+  if(!b.startedAt) return vReady(b);
+  const i=doneIdx(b), cur=b.events[i], nx=b.events[i+1], done=b.events.filter(e=>e.actualT!=null);
   let j=-1; done.forEach((e,k)=>{ if(e.targetW!=null) j=k; });
   let h='<div class="live"><div class="livetop">'+
     (done.length? '<button class="icbtn" data-act="undoTap" style="justify-content:flex-start">'+ICO.undo+'Deshacer</button>'
                 : '<button class="icbtn" data-act="leave" aria-label="Salir al inicio" style="justify-content:flex-start">'+ICO.back+'</button>')+
     '<div id="clock">0:00</div>'+
-    (started? '<button class="icbtn" data-act="'+(done.length?'endEarly':'unstart')+'" style="justify-content:flex-end;color:var(--ink2)">'+(done.length?'Terminar':'Reiniciar')+'</button>' : '<span style="width:84px"></span>')+'</div>';
+    '<button class="icbtn" data-act="'+(done.length?'endEarly':'unstart')+'" style="justify-content:flex-end;color:var(--ink2)">'+(done.length?'Terminar':'Reiniciar')+'</button></div>';
   const wd=cur&&cur.targetW!=null;
   h+='<div class="phase" id="nextcard" data-ph="'+(cur?'wait':'dd')+'"><div class="lbl" id="phlbl">'+(cur?'Primer paso':'Drenando')+'</div>'+
     (cur? '<div class="big'+(wd?'':' word')+'">'+(wd?'<span class="upto">hasta </span>'+cur.targetW+'<small>g</small>':esc(cur.label))+'</div>'+(wd?'<div class="what">'+esc(cur.label)+'</div>':'')
@@ -1490,10 +1516,9 @@ function vLive(b){
       '<label class="mid"><input type="number" inputmode="decimal" step="0.1" value="'+(done[j].actualW!=null?done[j].actualW:'')+'" data-bind="events.'+b.events.indexOf(done[j])+'.actualW" data-num aria-label="Peso real en la báscula">'+
       'real, vertida '+done.slice(0,j+1).filter(e=>e.targetW!=null).length+'</label>'+
       '<button class="btn" data-act="wd" data-j="'+j+'" data-d="0.1">+,1</button><button class="btn" data-act="wd" data-j="'+j+'" data-d="1">+1</button></div>';
-  h+= !started? '<button class="tapbtn" data-act="startT">Arrancar el tiempo</button>'
-    : cur? '<button class="tapbtn" data-act="tap"><span>'+(wd?'Ya vertí':'Hecho')+' ✓<small>toca al terminar'+(wd?' de verter':'')+'</small></span></button>'
+  h+= cur? '<button class="tapbtn" data-act="tap"><span>'+(wd?'Ya vertí':'Hecho')+' ✓<small>toca al terminar'+(wd?' de verter':'')+'</small></span></button>'
     : '<button class="tapbtn" data-act="dd"><span>Terminó de drenar ✓</span></button>';
-  if(started) h+='<div class="row" style="justify-content:center;gap:0;margin-top:4px"><button class="btn ghost" data-act="mark" style="font-size:14px;padding:8px 12px">＋ algo no planeado</button>'+
+  h+='<div class="row" style="justify-content:center;gap:0;margin-top:4px"><button class="btn ghost" data-act="mark" style="font-size:14px;padding:8px 12px">＋ algo no planeado</button>'+
     (done.length?'<button class="btn ghost" data-act="leave" style="font-size:14px;padding:8px 12px;color:var(--ink2)">Salir sin parar</button>':'')+'</div>';
   return h+'</div>';
 }
@@ -2045,12 +2070,13 @@ const acts={
     ui.pristine=null; save(); render(); },
   planFit(){ const b=brew(ui.brewId), end=planGap(b); if(!end) return;
     ui.planBase={id:b.id, dose:+b.dose, water:end, plan:b.plan.map(p=>Object.assign({},p))}; planScale(b); planMark(b); ui.pristine=null; save(); render(); },
-  go(){ acts.toLive(); acts.startT(); },
+  /* De «listo» al montaje: aún no ha corrido el tiempo, no se pierde nada. */
+  toSetup(){ const b=brew(ui.brewId); if(!b||b.startedAt) return; b.status='setup'; b.events=[]; planMark(b); save(); ui.view='setup'; render(); },
   /* Deshacer el último toque: con las manos mojadas se toca sin querer. */
   undoTap(){ const b=brew(ui.brewId), i=doneIdx(b)-1, e=b.events[i]; if(!e) return;
     if(e.label==='Evento' && e.startT==null) b.events.splice(i,1); else { e.actualT=null; e.actualW=null; } save(); render(); },
-  /* Arranque en falso: vuelve al montaje. */
-  unstart(d,elm){ if(!armed(elm)) return; const b=brew(ui.brewId); stopInt(); b.status='setup'; b.startedAt=null; b.events=[]; ui.pristine=null; planMark(b); save(); ui.view='setup'; render(); },
+  /* Arranque en falso: vuelve a «listo», con el reloj a cero. */
+  unstart(d,elm){ if(!armed(elm)) return; const b=brew(ui.brewId); stopInt(); b.startedAt=null; save(); render(); },
 
   newBrew(){
     const last=S.brews.filter(x=>x.kind!=='externa').slice(-1)[0];
@@ -2096,11 +2122,12 @@ const acts={
   toLive(){ const b=brew(ui.brewId);
     b.plan=b.plan.filter(p=>p.label && p.label.trim());
     b.events=b.plan.map(p=>({label:p.label, targetW:p.targetW, startT:p.startT, endT:p.endT, actualT:null, actualW:null}));
-    b.status='live'; setGrindPos(b); save(); ui.view='live'; render(); },
+    b.status='live'; save(); ui.view='live'; render(); },
   extToTaste(){ const b=brew(ui.brewId); b.status='brewed';
     b.blind = scoredOf(b.beanId).filter(x=>x.id!==b.id).length>0 || !!(bean(b.beanId)||{}).bagNotes;
     save(); ui.view='taste'; render(); },
-  startT(){ const b=brew(ui.brewId); b.startedAt=Date.now();
+  /* La posición del molinillo se fija aquí y no antes: en «listo» aún se dice cuánto girar. */
+  startT(){ const b=brew(ui.brewId); b.startedAt=Date.now(); setGrindPos(b); RT.curIdx=-1;
     try{ RT.ac=RT.ac||new (window.AudioContext||window.webkitAudioContext)(); RT.ac.resume&&RT.ac.resume(); }catch(e){}
     save(); startInt(); wakeOn(); render(); },
   tap(){ const b=brew(ui.brewId); const i=doneIdx(b); const e=b.events[i]; if(!e) return;
