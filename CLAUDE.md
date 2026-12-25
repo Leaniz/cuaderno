@@ -53,7 +53,7 @@ Half of the brews have no radar, and in the radar good traits and bitterness oft
 
 Beans and equipment can have one photo each. Photos are **not** in `S` and not in `localStorage`:
 
-- Locally they are JPEG data URLs in IndexedDB (`cuaderno-fotos`), mirrored in memory in `FOTOS`. The key comes from the record id (`bean-<id>`, `equip-<id>`), so the JSON has no photo field and no schema change. The app reduces a new photo to 640 px (`fotoFromFile`).
+- Locally they are JPEG data URLs in IndexedDB (`cuaderno-fotos`), mirrored in memory in `FOTOS`. The key comes from the record id (`bean-<id>`, `equip-<id>`), so the JSON has no photo field and no schema change. The app reduces a new photo to 640 px (`fotoFromFile`). For a record that already exists, a photo is saved the moment it is picked, without "Guardar"; for a new record (no id yet) it waits in `_foto` until the form is saved (`fotoCommit`).
 - In the cloud they are in a **second** secret Gist, "Cuaderno — fotos", one text file per photo (`bean-<id>.txt`). They are separate from the data Gist because every Gist API response carries the content of all files, so a data push would download every photo.
 - `fotoSync()` uploads what is pending (`cuaderno-fotos-pend` in `localStorage`), then downloads what is missing. It reads the light Gist list first (file names and sizes, no content) and requests the full Gist only when a file is missing locally. The full response truncates content once the total passes about 1 MB, so each file goes through `gistFileText()`.
 - The bean picker (`beanField`, `beanSheet`) replaces the bean `<select>`. It must not show bag notes or scores (blind tasting).

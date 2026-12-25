@@ -479,6 +479,7 @@ function fotoEdit(kind,o){
     '<label class="btn block">'+(has?'Cambiar foto':'＋ Foto')+
       '<input type="file" accept="image/*" data-fotoin="'+kind+'" style="display:none"></label>'+
     (has?'<button class="btn block danger" data-act="fotoQuitar" data-kind="'+kind+'" style="margin-top:8px">Quitar foto</button>':'')+
+    '<div class="muted" style="margin-top:6px">'+(o.id?'La foto se guarda al momento.':'La foto se guarda al guardar.')+'</div>'+
     '</div></div>';
 }
 /* Aplica al guardar lo que quedó pendiente en el formulario. */
@@ -1910,7 +1911,10 @@ const acts={
   beanPickOpen(){ ui.beanPick=true; render(); },
   beanPickClose(){ ui.beanPick=false; render(); },
   beanPick(d){ const b=brew(ui.brewId||ui.histId); if(b){ b.beanId=d.id||''; save(); } ui.beanPick=false; render(); },
-  fotoQuitar(d){ const e=d.kind==='bean'?ui.beanEdit:ui.equipEdit; if(!e) return; delete e._foto; e._fotoDel=true; render(); },
+  fotoQuitar(d,elm){ const e=d.kind==='bean'?ui.beanEdit:ui.equipEdit; if(!e) return;
+    if(e.id){ if(!armed(elm)) return; const k=fotoKey(d.kind,e.id); if(FOTOS[k]) fotoRemove(k); toast('Foto quitada'); }
+    else delete e._foto;
+    render(); },
   equipNew(){ ui.equipEdit={id:null,type:'',name:'',notes:''}; render(); },
   equipEdit(d){ ui.equipEdit=JSON.parse(JSON.stringify(gear(d.id))); render(); },
   equipCancel(){ ui.equipEdit=null; render(); },
@@ -2013,7 +2017,13 @@ document.addEventListener('input',ev=>{
 document.addEventListener('change',ev=>{
   const t=ev.target;
   if(t.dataset.fotoin){ const e=t.dataset.fotoin==='bean'?ui.beanEdit:ui.equipEdit, f=t.files&&t.files[0];
-    if(e && f) fotoFromFile(f).then(u=>{ e._foto=u; e._fotoDel=false; render(); }).catch(err=>toast(err.message));
+    /* Un grano o equipo que ya existe: la foto se guarda al momento, sin
+       esperar a «Guardar». Uno nuevo aún no tiene id: se queda pendiente. */
+    if(e && f) fotoFromFile(f).then(u=>{
+      if(e.id){ const k=fotoKey(t.dataset.fotoin,e.id); fotoPut(k,u); fotoMark(k,'put'); fotoSync();
+        delete e._foto; e._fotoDel=false; toast('Foto guardada ✓'); }
+      else { e._foto=u; e._fotoDel=false; }
+      render(); }).catch(err=>toast(err.message));
     return; }
   if(t.dataset.bindtime){ const b=brew(ui.brewId||ui.histId); if(!b) return;
     setPath(b, t.dataset.bindtime, parseT(t.value)); save(); return; }
@@ -2024,7 +2034,7 @@ document.addEventListener('change',ev=>{
 });
 
 /* ---------- service worker ---------- */
-const APP_VERSION='v5.4';
+const APP_VERSION='v5.5';
 let swWaiting=null;
 function updateApp(){
   if(swWaiting){ swWaiting.postMessage({type:'SKIP_WAITING'}); }
