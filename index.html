@@ -205,6 +205,7 @@
   .bar.flowbar h1{font-size:19px; text-align:center}
   .icbtn{min-width:44px; min-height:44px; padding:0 8px; border-radius:12px; background:transparent; color:var(--accent-t);
     display:inline-flex; align-items:center; justify-content:center; gap:4px; font-size:15px; font-weight:600; position:relative; white-space:nowrap}
+  .icbtn[data-armed="1"]{background:var(--crit); color:#fff!important; white-space:normal; font-size:12px; line-height:1.1; padding:0 4px; max-width:88px; min-height:48px; justify-content:center!important}
   .icbtn svg{width:24px; height:24px}
   .icbtn .sync-dot{position:absolute; top:7px; right:5px; margin:0}
   .sub{font-size:14px; color:var(--ink2)}
@@ -250,6 +251,7 @@
   .src b{display:block; color:var(--ink); font-size:14px}
   .src.on{border-color:var(--accent); background:var(--accent-soft); box-shadow:0 0 0 1px var(--accent) inset}
   .srcnote{display:flex; align-items:center; flex-wrap:wrap; gap:0 6px; font-size:13px; color:var(--ink2); margin:2px 2px 6px; min-height:40px}
+  .lnk[data-armed="1"]{background:var(--crit)!important; color:#fff; border-radius:10px; padding:0 12px}
   .lnk{background:transparent; color:var(--accent-t); font-size:14px; font-weight:600; min-height:40px; padding:0 4px}
   .dial{background:var(--surface); border:1px solid var(--hair); border-radius:16px; padding:4px 12px}
   .dialrow{display:flex; align-items:center; gap:8px; padding:9px 0; border-top:1px solid var(--line)}
@@ -723,6 +725,9 @@ function bestBrew(bid, exceptId){
 }
 const hasRating=b=>b.rating!=null;
 const shortSet=b=>[b.grindSetting?'molienda '+b.grindSetting:'', b.dose?b.dose+' g':'', b.ratio?'1:'+String(b.ratio).replace('.',','):''].filter(Boolean).join(' · ');
+/* Lo mismo sin la palabra «molienda», y con el método delante si no es el de la última vez. */
+function tinySet(b){ const l=S.brews.filter(x=>x.kind!=='externa'&&x.status==='scored').slice(-1)[0];
+  return (l&&l.method!==b.method&&b.method? b.method+' · ':'')+shortSet(b).replace('molienda ',''); }
 /* De dónde pueden salir los ajustes de una preparación nueva: la mejor de
    ese grano, la última de ese grano y la última de todas. */
 function sources(bid, exceptId){
@@ -1016,7 +1021,8 @@ const doseOf=bid=>{ const x=usesOf(bid).slice(-1)[0] || S.brews.filter(b=>b.kind
 function cupsLeft(be, plus){ const r=beanRemain(be); return r==null?null:Math.max(0,Math.floor((r+(plus||0)+2)/doseOf(be.id))); }
 function cupsTag(be, plus){
   const n=cupsLeft(be,plus); if(n==null) return '';
-  return n===0? '<span class="stale">vacía</span>' : n===1? '<span class="late">1 taza</span>' : '<span>~'+n+' tazas</span>';
+  const g=Math.round(beanRemain(be)+(plus||0));
+  return n===0? '<span class="stale">'+(g>2?'quedan '+g+' g':'vacía')+'</span>' : n===1? '<span class="late">1 taza</span>' : '<span>~'+n+' tazas</span>';
 }
 /* Una sola frase de frescura: si está abierta mandan los días abierta; si no, el tueste. */
 function freshOne(be){
@@ -1274,7 +1280,7 @@ function renderView(m){
   if(!ui.view || !b){ m.innerHTML=vStart(); return; }
   if(ui.view==='setup')   { m.innerHTML=vSetup(b); return; }
   if(ui.view==='setupExt'){ m.innerHTML=vSetupExt(b); return; }
-  if(ui.view==='live')    { m.innerHTML=vLive(b); RT.curIdx=-1; tickDom(); return; }
+  if(ui.view==='live')    { m.innerHTML=vLive(b); tickDom(); return; }
   if(ui.view==='weights'||ui.view==='quick'){ m.innerHTML=vClose(b); return; }
   if(ui.view==='taste')   { m.innerHTML=vTaste(b); afterTaste(b); return; }
   if(ui.view==='done')    { m.innerHTML=vDetail(b,true); return; }
@@ -1293,7 +1299,7 @@ function homeRow(be){
   const s0=startSource(be.id), lbl=s0&&s0.by==='rating'?'Tu mejor':'Última';
   return '<button class="li" data-act="brewBean" data-id="'+be.id+'">'+fotoTag('bean',be,52,66)+
     '<span class="grow"><span class="nm">'+nameHtml(be.name)+'</span>'+
-    (s0&&s0.by!=='last'?'<span class="sub" style="display:block">'+lbl+': '+esc(shortSet(s0.b).replace('molienda ',''))+'</span>':'')+
+    (s0&&s0.by!=='last'?'<span class="sub" style="display:block">'+lbl+': '+esc(tinySet(s0.b))+'</span>':'')+
     '<span class="meta">'+freshOne(be)+cupsTag(be)+'</span></span>'+avgTag(be.id)+'</button>';
 }
 const homeTile=be=>'<button class="tile" data-act="brewBean" data-id="'+be.id+'">'+fotoTag('bean',be,112,112)+
@@ -1311,7 +1317,7 @@ function vStart(){
   /* La nota llega al beber, minutos después de guardar: se pide aquí, a un toque. */
   const last=S.brews.filter(b=>b.status==='scored').slice(-1)[0];
   if(last && daysBetween(last.date)<=1 && (!hasRating(last)||ui.rateKeep.includes(last.id))){ const be=bean(last.beanId);
-    h+='<div class="alert"><div class="row"><div class="grow"><b>¿Qué tal estaba?</b><div class="sub">'+esc(be?be.name:(last.cafeTexto||''))+' · '+brewTitle(last)+' · '+fdate(last.date)+'</div></div>'+
+    h+='<div class="alert"><div class="row"><div class="grow"><b>¿Qué tal estaba?</b><div class="sub">'+[esc(be?be.name:last.cafeTexto), brewTitle(last), fdate(last.date)].filter(Boolean).join(' · ')+'</div></div>'+
       '<button class="lnk" data-act="hist" data-id="'+last.id+'">Abrir ›</button></div>'+starsHtml(last)+'</div>'; }
   S.equip.filter(isGrinder).forEach(g=>{ const n=numOrNull(g.pos);
     h+='<div class="grindline"><span class="pos">'+(g.pos?esc(g.pos):'¿?')+'</span><span class="grow sub"><b style="color:var(--ink)">'+esc(g.name)+'</b><br>'+
@@ -1400,7 +1406,7 @@ function vSetup(b){
   '<button class="beanhd" data-act="beanPickOpen">'+fotoTag('bean',be,56,72)+'<span class="grow" style="min-width:0"><span class="nm">'+(be?esc(be.name):'Elige el café')+'</span>'+
     (be?'<span class="meta">'+freshOne(be)+cupsTag(be,b.dose)+'</span>':'')+'</span><span class="lnk" style="display:inline-flex;align-items:center">Cambiar</span></button>'+(ui.beanPick?beanSheet(b):'')+
   (opts.length>1?'<div class="srcs">'+opts.map(o=>'<button class="src'+(ui.src===o.b.id?' on':'')+'" data-act="srcPick" data-id="'+o.b.id+'" aria-pressed="'+(ui.src===o.b.id)+'"><b>'+o.t+'</b>'+
-      esc(shortSet(o.b).replace('molienda ',''))+'</button>').join('')+'</div>':'')+
+      esc(tinySet(o.b))+'</button>').join('')+'</div>':'')+
   '<div class="srcnote"><span class="grow">'+(src?(src.beanId===b.beanId&&hasRating(src)&&src.id===(bestBrew(b.beanId,b.id)||{b:{}}).b.id?'Tu mejor receta, '+src.rating+'/10':src.beanId===b.beanId?'Como la última vez':'Como la última de todas')+' · '+fdate(src.date):'')+'</span>'+
     (src&&diverged(src)?'<button class="lnk" data-act="useBrew" data-id="'+src.id+'" data-done="1">Usar lo que hice</button>':'')+
     (n?'<button class="lnk" data-act="recipesOpen" data-id="'+b.beanId+'">Comparar '+(n===1?'la 1':'las '+n)+' ›</button>':'')+'</div>'+
@@ -1479,7 +1485,7 @@ function vLive(b){
       : '<span>'+(cur?'Es el último paso':'Total vertido')+'</span>'+(!cur&&j>=0?'<b>'+coma(done[j].actualW)+' g</b>':''))+'</div>';
   if(j>=0) h+='<div class="adj"><button class="btn" data-act="wd" data-j="'+j+'" data-d="-1">−1</button><button class="btn" data-act="wd" data-j="'+j+'" data-d="-0.1">−,1</button>'+
       '<label class="mid"><input type="number" inputmode="decimal" step="0.1" value="'+(done[j].actualW!=null?done[j].actualW:'')+'" data-bind="events.'+b.events.indexOf(done[j])+'.actualW" data-num aria-label="Peso real en la báscula">'+
-      'peso real, vertida '+done.slice(0,j+1).filter(e=>e.targetW!=null).length+'</label>'+
+      'real, vertida '+done.slice(0,j+1).filter(e=>e.targetW!=null).length+'</label>'+
       '<button class="btn" data-act="wd" data-j="'+j+'" data-d="0.1">+,1</button><button class="btn" data-act="wd" data-j="'+j+'" data-d="1">+1</button></div>';
   h+= !started? '<button class="tapbtn" data-act="startT">Arrancar el tiempo</button>'
     : cur? '<button class="tapbtn" data-act="tap"><span>'+(wd?'Ya vertí':'Hecho')+' ✓<small>toca al terminar'+(wd?' de verter':'')+'</small></span></button>'
@@ -1566,7 +1572,7 @@ function vDetail(b, fresh){
   const prev=scoredOf(b.beanId).filter(x=>x.id!==b.id && S.brews.indexOf(x)<S.brews.indexOf(b)).slice(-2);
   const series=[{values:b.scores||{}, color:'var(--cur)', name:brewTitle(b)}];
   prev.slice().reverse().forEach((p,k)=>series.push({values:p.scores||{}, color:k===0?'var(--prev1)':'var(--prev2)', name:brewTitle(p)}));
-  let h=bar(edP?'Editar '+brewTitle(b):brewTitle(b)+(fresh?' · guardado ✓':''), fresh?'home':edP?'editCancel':'backHist',
+  let h=bar(edP?'Editar '+brewTitle(b):brewTitle(b)+(fresh?' · guardado ✓':''), fresh?'home':edP?'saveDetail':'backHist',
       !fresh&&!edP&&b.status==='scored'?'<button class="icbtn" data-act="editDetail">Editar</button>':'');
   const hd=fotoTag('bean',be,52,66)+'<span class="grow" style="min-width:0"><span class="nm">'+esc(be?be.name:(b.cafeTexto||brewTitle(b)))+'</span>'+
       '<span class="sub" style="display:block">'+fdate(b.date)+(be&&be.roastDate?' · '+dpr(be.roastDate,b.date)+' días de tueste':'')+(b.status==='scored'&&!isQuick(b)?' · catado':'')+'</span></span>';
@@ -2016,7 +2022,7 @@ const acts={
      nada, no deja borrador: así mirar una bolsa no cuesta nada. */
   leave(){ const b=brew(ui.brewId); let msg='';
     if(b && b.status==='setup'){ if(ui.pristine===b.id){ S.brews=S.brews.filter(x=>x.id!==b.id); save(); } else msg='Queda a medio montar en Inicio'; }
-    RT.back=true; acts.home(); if(msg) toast(msg); },
+    RT.back=!msg && !!b && !S.brews.includes(b); acts.home(); if(msg) toast(msg); },
   fold(d){ ui.fold[d.k]=!ui.fold[d.k]; render(); },
   reveal(){ ui.reveal=true; render(); },
   setUi(d){ if(['homeSort','cafes','rankBy','histF'].includes(d.k)){ ui[d.k]=d.v; ui.histN=HIST_PAGE; render(); } },
@@ -2041,7 +2047,7 @@ const acts={
     if(e.label==='Evento' && e.startT==null) b.events.splice(i,1); else { e.actualT=null; e.actualW=null; } save(); render(); },
   /* Arranque en falso: vuelve al montaje. */
   unstart(d,elm){ if(!armed(elm)) return; const b=brew(ui.brewId); stopInt(); b.status='setup'; b.startedAt=null; b.events=[]; ui.pristine=null; planMark(b); save(); ui.view='setup'; render(); },
-  editCancel(){ ui.editDetail=false; ui.beanPick=false; render(); },
+
   newBrew(){
     const last=S.brews.filter(x=>x.kind!=='externa').slice(-1)[0];
     const lastBean=last?bean(last.beanId):null;
