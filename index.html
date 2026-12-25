@@ -13,54 +13,56 @@
   <link rel="icon" href="icon-192.png" type="image/png">
 <style>
   :root{
-    --page:#f6f5f0; --surface:#fdfdfb; --ink:#181510; --ink2:#5b564c; --muted:#8a857a;
+    color-scheme:light dark;
+    --page:#f6f5f0; --surface:#fdfdfb; --ink:#181510; --ink2:#5b564c; --muted:#706b60;
     --line:#e4e2d9; --hair:rgba(24,21,16,.12);
-    --accent:#2e6e4e; --accent-ink:#ffffff; --accent-soft:rgba(46,110,78,.12);
+    --accent:#2e6e4e; --accent-t:#2e6e4e; --accent-ink:#ffffff; --accent-soft:rgba(46,110,78,.12);
     --cur:#2a78d6; --prev1:#1baf7a; --prev2:#eda100;
-    --good:#006300; --warn:#8a5b00; --crit:#d03b3b;
+    --good:#006300; --warn:#8a5b00; --crit:#c23232;
     --serif:ui-serif,"New York",Georgia,serif;
     --sans:-apple-system,system-ui,"Segoe UI",sans-serif;
     --round:ui-rounded,-apple-system,system-ui,sans-serif;
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --page:#121110; --surface:#1c1a17; --ink:#f1ede4; --ink2:#b6afa2; --muted:#8a857a;
+      --page:#121110; --surface:#1c1a17; --ink:#f1ede4; --ink2:#b6afa2; --muted:#9a9488;
       --line:#2d2a25; --hair:rgba(255,255,255,.12);
-      --accent:#3a8560; --accent-ink:#ffffff; --accent-soft:rgba(88,164,126,.16);
+      --accent:#357a58; --accent-t:#74c49a; --accent-ink:#ffffff; --accent-soft:rgba(88,164,126,.16);
       --cur:#3987e5; --prev1:#199e70; --prev2:#c98500;
       --good:#0ca30c; --warn:#fab219; --crit:#e66767;
     }
   }
   :root[data-theme="dark"]{
-    --page:#121110; --surface:#1c1a17; --ink:#f1ede4; --ink2:#b6afa2; --muted:#8a857a;
+    color-scheme:dark;
+    --page:#121110; --surface:#1c1a17; --ink:#f1ede4; --ink2:#b6afa2; --muted:#9a9488;
     --line:#2d2a25; --hair:rgba(255,255,255,.12);
-    --accent:#3a8560; --accent-ink:#ffffff; --accent-soft:rgba(88,164,126,.16);
+    --accent:#357a58; --accent-t:#74c49a; --accent-ink:#ffffff; --accent-soft:rgba(88,164,126,.16);
     --cur:#3987e5; --prev1:#199e70; --prev2:#c98500;
     --good:#0ca30c; --warn:#fab219; --crit:#e66767;
   }
   :root[data-theme="light"]{
-    --page:#f6f5f0; --surface:#fdfdfb; --ink:#181510; --ink2:#5b564c; --muted:#8a857a;
+    color-scheme:light;
+    --page:#f6f5f0; --surface:#fdfdfb; --ink:#181510; --ink2:#5b564c; --muted:#706b60;
     --line:#e4e2d9; --hair:rgba(24,21,16,.12);
-    --accent:#2e6e4e; --accent-ink:#ffffff; --accent-soft:rgba(46,110,78,.12);
+    --accent:#2e6e4e; --accent-t:#2e6e4e; --accent-ink:#ffffff; --accent-soft:rgba(46,110,78,.12);
     --cur:#2a78d6; --prev1:#1baf7a; --prev2:#eda100;
-    --good:#006300; --warn:#8a5b00; --crit:#d03b3b;
+    --good:#006300; --warn:#8a5b00; --crit:#c23232;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html,body{margin:0; padding:0}
+  /* iOS escribe la hora en blanco (black-translucent): necesita un fondo oscuro detrás */
+  body::before{content:""; position:fixed; top:0; left:0; right:0; height:env(safe-area-inset-top); background:var(--accent); z-index:60; pointer-events:none}
   body{background:var(--page); color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.45}
   #app{max-width:520px; margin:0 auto; padding:calc(14px + env(safe-area-inset-top)) 16px 96px}
-  header.brand{display:flex; align-items:baseline; justify-content:space-between; padding:6px 2px 14px}
-  header.brand .t{font-family:var(--serif); font-size:22px; letter-spacing:.01em}
-  header.brand .s{font-size:11px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted)}
   h2{font-family:var(--serif); font-size:20px; margin:18px 0 10px; text-wrap:balance}
-  h3{font-size:13px; text-transform:uppercase; letter-spacing:.1em; color:var(--ink2); margin:20px 0 8px; font-weight:600}
+  h3{font-family:var(--serif); font-size:18px; margin:22px 2px 8px; font-weight:600}
   .card{background:var(--surface); border:1px solid var(--hair); border-radius:14px; padding:14px; margin:10px 0}
   .row{display:flex; gap:10px; align-items:center}
   .row.wrap{flex-wrap:wrap}
   .grow{flex:1}
   .muted{color:var(--muted); font-size:13px}
   .small{font-size:13px; color:var(--ink2)}
-  label.f{display:block; font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:10px 0 4px}
+  label.f{display:block; font-size:14px; font-weight:600; color:var(--ink2); margin:12px 0 4px}
   input[type=text],input[type=number],input[type=date],input[type=password],input[type=search],textarea,select{
     width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:10px;
     background:var(--surface); color:var(--ink); font-size:16px; font-family:var(--sans)}
@@ -71,7 +73,7 @@
     padding:12px 18px; border-radius:12px; font-size:16px; font-weight:600;
     background:var(--surface); color:var(--ink); border:1px solid var(--line)}
   .btn.primary{background:var(--accent); color:var(--accent-ink); border-color:transparent}
-  .btn.ghost{background:transparent; border-color:transparent; color:var(--accent); min-height:40px}
+  .btn.ghost{background:transparent; border-color:transparent; color:var(--accent-t); min-height:40px}
   .btn.danger{color:var(--crit)}
   .btn.block{display:flex; width:100%}
   .btn:active{transform:scale(.98)}
@@ -82,15 +84,11 @@
   .tapbtn:active{transform:scale(.985)}
   #clock{font-family:var(--round); font-variant-numeric:tabular-nums; font-size:64px; font-weight:700;
     text-align:center; letter-spacing:.01em; margin:6px 0 2px}
-  .nextcard{border:1.5px solid var(--line); border-radius:14px; padding:12px 14px; background:var(--surface)}
-  .nextcard.cue{border-color:var(--accent); background:var(--accent-soft)}
-  .nextcard .lbl{font-size:12px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted)}
-  .nextcard .what{font-size:20px; font-weight:700; margin:2px 0}
   .cd{font-family:var(--round); font-variant-numeric:tabular-nums; font-weight:700; font-size:22px}
   .steps{margin:12px 0 0; padding:0; list-style:none}
   .steps li{display:flex; align-items:center; gap:8px; padding:9px 4px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; flex-wrap:wrap}
   .steps li:last-child{border-bottom:none}
-  .steps .tick{color:var(--accent); font-weight:700}
+  .steps .tick{color:var(--accent-t); font-weight:700}
   .steps .t{color:var(--ink2); min-width:44px}
   .steps .dev{font-size:12px; color:var(--muted)}
   .stepper{display:inline-flex; align-items:center; gap:2px}
@@ -98,7 +96,7 @@
     background:var(--surface); color:var(--ink); font-size:15px; font-weight:600}
   .stepper .val{min-width:64px; text-align:center; font-weight:700; font-variant-numeric:tabular-nums}
   .chips{display:flex; flex-wrap:wrap; gap:8px; margin:8px 0}
-  .chip{padding:8px 12px; border-radius:999px; border:1px solid var(--line); background:var(--surface);
+  .chip{min-height:42px; padding:8px 14px; border-radius:999px; border:1px solid var(--line); background:var(--surface);
     font-size:14px; color:var(--ink2)}
   .chip.on{background:var(--accent); color:var(--accent-ink); border-color:transparent}
   .vals{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:8px}
@@ -113,28 +111,25 @@
   .deltas .d b{display:block; font-size:14px; color:var(--ink); font-variant-numeric:tabular-nums}
   nav#tabs{position:fixed; bottom:0; left:0; right:0; background:var(--surface); border-top:1px solid var(--hair);
     display:flex; justify-content:space-around; padding:8px 6px calc(10px + env(safe-area-inset-bottom))}
-  nav#tabs button{background:none; min-width:70px; min-height:48px; border-radius:12px; font-size:12px;
+  nav#tabs button{background:none; min-width:96px; min-height:48px; border-radius:12px; font-size:12px;
     font-weight:600; color:var(--muted); display:flex; flex-direction:column; gap:2px; align-items:center; justify-content:center}
-  nav#tabs button.on{color:var(--accent); background:var(--accent-soft)}
-  nav#tabs .ic{font-size:20px; line-height:1}
+  nav#tabs button.on{color:var(--accent-t); background:var(--accent-soft)}
+  nav#tabs .ic svg{width:26px; height:26px; display:block}
   #flash{position:fixed; inset:0; background:var(--accent); opacity:0; pointer-events:none; z-index:99}
   #flash.go{animation:fl .45s ease-out}
   @keyframes fl{0%{opacity:.75} 100%{opacity:0}}
   @media (prefers-reduced-motion: reduce){ #flash.go{animation:none} .btn:active,.tapbtn:active{transform:none} }
   table.pt{width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums}
-  table.pt th{font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); text-align:left; padding:4px 6px; border-bottom:1px solid var(--line); font-weight:600}
+  table.pt th{font-size:12px; color:var(--muted); text-align:left; padding:4px 6px; border-bottom:1px solid var(--line); font-weight:600}
   table.pt td{padding:7px 6px; border-bottom:1px solid var(--line)}
   .planrow{display:grid; grid-template-columns:1fr 64px 62px 62px 34px; gap:5px; margin-bottom:6px; align-items:center}
-  .planrow input{padding:9px 6px; font-size:14px}
+  .planrow input{min-height:44px; padding:9px 6px; font-size:14px}
   .xbtn{min-height:40px; border-radius:10px; background:transparent; color:var(--crit); font-size:18px; border:1px solid transparent}
-  .beanline{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 2px; border-bottom:1px solid var(--line)}
-  .beanline:last-child{border-bottom:none}
   .wbar{height:6px; border-radius:999px; background:var(--line); overflow:hidden; margin:6px 0 3px; max-width:190px}
   .wbar>i{display:block; height:100%; background:var(--accent); border-radius:999px}
   .wbar.low>i{background:var(--crit)}
   .chk{display:flex; align-items:center; gap:9px; margin-top:12px; font-size:14px}
   .chk input{width:20px; height:20px; flex:none}
-  .num{font-family:var(--serif); font-size:17px}
   .geargroup{display:flex; align-items:baseline; gap:10px; padding:4px 0; border-bottom:1px solid var(--line)}
   .geargroup:last-child{border-bottom:0}
   .geargroup .chips{margin:4px 0; flex:1}
@@ -163,15 +158,13 @@
   .rate button{flex:1; min-width:0; min-height:40px; padding:0; border-radius:8px; border:1px solid var(--line); background:var(--surface);
     color:var(--ink2); font:inherit; font-size:14px; font-variant-numeric:tabular-nums}
   .rate button.on{background:var(--accent); color:var(--accent-ink); border-color:transparent; font-weight:700}
-  .rate.sm button{min-height:32px; font-size:12px; border-radius:6px}
+  .rate.sm button{min-height:40px; font-size:12px; border-radius:6px}
   .ratero{display:inline-block; min-width:26px; text-align:center; padding:1px 6px; border-radius:8px; background:var(--accent); color:var(--accent-ink);
     font-weight:700; font-size:13px; font-variant-numeric:tabular-nums}
   .ratero small{font-weight:400; opacity:.8}
-  .bestcard{border:1px solid var(--accent); border-radius:12px; padding:10px 12px; margin-top:8px; background:var(--accent-soft)}
-  .bestcard .btn{min-height:40px}
   .reciperow{border:1px solid var(--hair); border-radius:14px; background:var(--surface); padding:10px 12px; margin:8px 0}
   .reciperow.best{border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset}
-  .reciperow .set b{color:var(--accent)}
+  .reciperow .set b{color:var(--accent-t)}
   .traits{display:flex; flex-wrap:wrap; gap:4px 10px; font-size:12px; color:var(--ink2); margin-top:4px; font-variant-numeric:tabular-nums}
   .traits .neg{color:var(--warn)}
   .exec{font-size:12px; color:var(--ink2); margin-top:4px}
@@ -180,30 +173,22 @@
   .ptab span{font-size:13px; padding:3px 9px; border-radius:8px; border:1px solid var(--line); font-variant-numeric:tabular-nums}
   .ptab span.thin, tr.thin{opacity:.6}
   .ptab small{color:var(--muted)}
-  table.rank{width:100%; border-collapse:collapse; font-size:13px; margin-top:8px}
-  table.rank th{font-weight:600; color:var(--ink2); font-size:11px; text-transform:uppercase; text-align:right; padding:4px 4px}
-  table.rank td{padding:7px 4px; border-top:1px solid var(--line); text-align:right; font-variant-numeric:tabular-nums; vertical-align:top}
-  table.rank td:first-child{text-align:left}
-  .grindcard{display:flex; align-items:center; gap:12px}
-  .grindpos{font-family:var(--serif); font-size:44px; line-height:1; min-width:56px; text-align:center; color:var(--accent)}
-  .grindcard .btn{min-width:44px; min-height:44px; font-size:20px; padding:0}
-  .grindhint{font-size:13px; color:var(--ink2); margin-top:6px}
-  .grindhint b{color:var(--accent)}
   .pill{font-size:11px; padding:3px 9px; border-radius:999px; border:1px solid var(--line); color:var(--muted); text-transform:uppercase; letter-spacing:.06em}
-  .pill.scored{color:var(--accent); border-color:var(--accent)}
+  .pill.scored{color:var(--accent-t); border-color:var(--accent)}
   details.guia{margin-top:8px}
-  details.guia summary{color:var(--accent); font-weight:600; font-size:14px; cursor:pointer}
+  details.guia summary,details>summary.muted{min-height:44px; line-height:44px}
+  details.guia summary{color:var(--accent-t); font-weight:600; font-size:14px; cursor:pointer}
   details.guia ul{padding-left:18px; font-size:13px; color:var(--ink2); margin:8px 0}
   details.guia li{margin-bottom:5px}
   svg text{font-family:var(--sans)}
   .footer-note{text-align:center; font-size:12px; color:var(--muted); margin-top:22px}
-  .histmes{font-family:var(--serif); font-size:13px; color:var(--muted); text-transform:uppercase;
-    letter-spacing:.08em; margin:18px 0 6px}
+  .histmes{font-family:var(--serif); font-size:16px; font-weight:600; color:var(--ink2); margin:18px 2px 6px}
+  .histmes::first-letter{text-transform:uppercase}
   #toast{position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); transform:translateX(-50%);
     background:var(--ink); color:var(--page); padding:10px 18px; border-radius:999px; font-size:14px;
     font-weight:600; opacity:0; pointer-events:none; transition:opacity .25s; z-index:100; max-width:88%; text-align:center}
   #toast.show{opacity:1}
-  .btn[data-armed="1"]{background:var(--crit); color:#fff; border-color:transparent}
+  .btn[data-armed="1"]{background:#b82e2e; color:#fff; border-color:transparent}
   .sync-dot{display:inline-block; width:8px; height:8px; border-radius:50%; margin-left:6px; vertical-align:1px}
   .sync-dot.ok{background:var(--good)}
   .sync-dot.stale{background:var(--warn)}
@@ -214,14 +199,140 @@
     display:flex; align-items:center; justify-content:center; gap:12px; padding:12px 16px; font-size:14px; font-weight:600;
     transform:translateY(-100%); transition:transform .3s}
   #updateBar.show{transform:translateY(0)}
+  /* ---------- estructura v6: barras, filas y pliegues ---------- */
+  button,label.btn,summary{touch-action:manipulation}
+  body{font-variant-numeric:lining-nums}
+  body.flow #app{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+  body.flow nav#tabs{display:none}
+  body.locked{overflow:hidden}
+  .bar{display:flex; align-items:center; gap:8px; min-height:48px; margin:0 0 8px}
+  .bar h1{font-family:var(--serif); font-size:26px; line-height:1.15; margin:0; flex:1; min-width:0; font-weight:600; text-wrap:balance}
+  .bar.flowbar h1{font-size:19px; text-align:center}
+  .icbtn{min-width:44px; min-height:44px; padding:0 8px; border-radius:12px; background:transparent; color:var(--accent-t);
+    display:inline-flex; align-items:center; justify-content:center; gap:4px; font-size:15px; font-weight:600; position:relative; white-space:nowrap}
+  .icbtn[data-armed="1"]{background:#b82e2e; color:#fff!important; white-space:normal; font-size:12px; line-height:1.1; padding:0 4px; max-width:88px; min-height:48px; justify-content:center!important}
+  .icbtn svg{width:24px; height:24px}
+  .icbtn .sync-dot{position:absolute; top:7px; right:5px; margin:0}
+  .sub{font-size:14px; color:var(--ink2)}
+  .foot{position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--page); border-top:1px solid var(--hair);
+    padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+  .foot>div{max-width:488px; margin:0 auto; display:flex; gap:10px}
+  .foot .btn{min-height:56px}
+  .foot .btn.primary{font-size:18px}
+  .sec{display:flex; align-items:center; justify-content:space-between; gap:8px; margin:22px 2px 8px; min-height:28px}
+  .sec h2{margin:0; font-size:18px}
+  .list{background:var(--surface); border:1px solid var(--hair); border-radius:16px; overflow:hidden}
+  .li{display:flex; align-items:center; gap:12px; width:100%; min-height:60px; padding:10px 12px; background:transparent; color:var(--ink);
+    text-align:left; font:inherit; border-top:1px solid var(--line)}
+  .li:first-child{border-top:0}
+  button.li:active{background:var(--accent-soft)}
+  .li .grow{min-width:0}
+  .li .nm{font-weight:600; line-height:1.25}
+  .li .sub{margin-top:2px; line-height:1.35}
+  .li .chev,.chev{color:var(--muted); flex:none}
+  .meta{display:flex; flex-wrap:wrap; gap:3px 10px; margin-top:4px; font-size:13px; font-weight:600; color:var(--ink2)}
+  .meta .early{color:var(--cur)} .meta .peak{color:var(--good)} .meta .late{color:var(--warn)} .meta .stale{color:var(--crit)} .meta .none{color:var(--muted); font-weight:400}
+  .avg{flex:none; min-width:40px; text-align:center; font-size:11px; line-height:1.1; color:var(--muted)}
+  .avg b{display:block; font-family:var(--round); font-size:20px; color:var(--ink); font-variant-numeric:tabular-nums}
+  .seg{display:flex; gap:4px; padding:3px; border-radius:12px; background:var(--line)}
+  .seg button{flex:1; min-height:44px; padding:4px 8px; border-radius:9px; background:transparent; color:var(--ink2); font-size:14px; font-weight:600}
+  .seg button.on{background:var(--surface); color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.14)}
+  .tiles{display:flex; gap:10px; overflow-x:auto; margin:0 -16px; padding:2px 16px 6px; scrollbar-width:none; -webkit-overflow-scrolling:touch}
+  .tiles::-webkit-scrollbar{display:none}
+  .tile{flex:none; width:112px; padding:0; background:transparent; color:var(--ink); text-align:left; font:inherit}
+  .tile .foto{width:112px!important; height:112px!important; border-radius:14px}
+  .tile .nm{font-size:13px; font-weight:600; line-height:1.25; margin-top:6px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  .tile .meta{font-size:12px; margin-top:2px}
+  .grindline{display:flex; align-items:center; gap:10px; margin:0 0 12px}
+  .grindline .pos{font-family:var(--round); font-size:30px; font-weight:700; color:var(--accent-t); min-width:40px; font-variant-numeric:tabular-nums}
+  .grindline .btn{min-width:44px; min-height:44px; padding:0; font-size:20px}
+  .alert{border:1.5px solid var(--accent); border-radius:16px; background:var(--accent-soft); padding:12px; margin:0 0 14px}
+  .alert .rate{margin-top:10px} .alert .rate button{min-height:48px; font-size:16px}
+  .beanhd{display:flex; align-items:center; gap:12px; width:100%; padding:0 0 12px; background:transparent; color:var(--ink); text-align:left; font:inherit}
+  .beanhd .nm{font-family:var(--serif); font-size:20px; line-height:1.2; font-weight:600; text-wrap:balance}
+  .srcs{display:flex; gap:8px}
+  .src{flex:1; min-width:0; min-height:58px; padding:8px 10px; border-radius:12px; border:1px solid var(--line); background:var(--surface); color:var(--ink2);
+    text-align:left; font:inherit; font-size:13px; line-height:1.3}
+  .src b{display:block; color:var(--ink); font-size:14px}
+  .src.on{border-color:var(--accent); background:var(--accent-soft); box-shadow:0 0 0 1px var(--accent) inset}
+  .srcnote{display:flex; align-items:center; flex-wrap:wrap; gap:0 6px; font-size:13px; color:var(--ink2); margin:2px 2px 6px; min-height:40px}
+  .lnk[data-armed="1"]{background:#b82e2e!important; color:#fff; border-radius:10px; padding:0 12px}
+  .lnk{background:transparent; color:var(--accent-t); font-size:14px; font-weight:600; min-height:40px; padding:0 4px}
+  .dial{background:var(--surface); border:1px solid var(--hair); border-radius:16px; padding:4px 12px}
+  .dialrow{display:flex; align-items:center; gap:8px; padding:9px 0; border-top:1px solid var(--line)}
+  .dialrow:first-child{border-top:0}
+  .dialrow .k{flex:1; min-width:0; font-weight:600}
+  .dialrow .k .sub{font-weight:400}
+  .dialrow .sub b{color:var(--accent-t)}
+  .dialrow .btn{min-width:48px; min-height:48px; padding:0; font-size:22px}
+  .dialrow input{width:78px; min-height:48px; padding:4px; text-align:center; font-family:var(--round); font-size:26px; font-weight:700; border-color:transparent; background:transparent; font-variant-numeric:tabular-nums}
+  .dial3{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:9px 0; border-top:1px solid var(--line)}
+  .dial3 label{font-size:13px; color:var(--ink2); text-align:center}
+  .dial3 input{min-height:44px; padding:6px 4px; text-align:center; font-weight:700; font-size:18px; font-variant-numeric:tabular-nums}
+  .plan{list-style:none; margin:0; padding:2px 12px; background:var(--surface); border:1px solid var(--hair); border-radius:16px}
+  .plan li{display:flex; gap:10px; align-items:baseline; padding:8px 0; border-top:1px solid var(--line); font-variant-numeric:tabular-nums}
+  .plan li:first-child{border-top:0}
+  .plan .t{width:40px; color:var(--ink2); font-size:14px; flex:none}
+  .plan .g{font-weight:700; white-space:nowrap}
+  .fold{border-top:1px solid var(--line)}
+  .folds{margin-top:14px; border-bottom:1px solid var(--line)}
+  .foldh{display:flex; align-items:center; gap:10px; width:100%; min-height:52px; padding:8px 2px; background:transparent; color:var(--ink); font:inherit; text-align:left}
+  .foldh .k{font-weight:600}
+  .foldh .grow{min-width:0}
+  .foldh .chev{transition:transform .15s} .fold.open .foldh .chev{transform:rotate(90deg)}
+  .foldb{padding:0 2px 14px}
+  .notice{border-radius:12px; border:1px solid var(--warn); padding:8px 12px; margin-top:8px; font-size:14px; display:flex; align-items:center; gap:8px}
+  /* temporizador: a un brazo de distancia y con las manos mojadas */
+  .live{display:flex; flex-direction:column; min-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+  body.timer #app{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  .live #clock{font-size:52px; line-height:1; margin:0; flex:1}
+  .livetop{display:flex; align-items:center; gap:4px; margin-bottom:10px}
+  .livetop .icbtn{min-width:84px; font-size:14px}
+  .phase{flex:1; min-height:270px; border-radius:24px; border:2px solid var(--line); background:var(--surface); padding:16px 18px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center; position:relative; overflow:hidden}
+  .phase .lbl{font-size:24px; font-weight:700; line-height:1.15}
+  .phase .big{font-family:var(--round); font-weight:800; font-size:clamp(96px,31vw,140px); line-height:1; letter-spacing:-.03em; font-variant-numeric:tabular-nums; margin:6px 0 2px; white-space:nowrap}
+  .phase .big small{font-size:.36em; letter-spacing:0; font-weight:700; margin-left:.12em}
+  .phase .big.word{font-size:44px; letter-spacing:-.01em; white-space:normal; line-height:1.1; margin:14px 0}
+  .phase .what{font-size:18px; font-weight:600; text-wrap:balance}
+  .phase .cd{font-size:46px; line-height:1.1; margin-top:8px}
+  .phase .bar2{position:absolute; left:0; bottom:0; height:10px; width:0; background:currentColor; opacity:.55}
+  .phase[data-ph="pour"]{background:var(--accent); border-color:var(--accent); color:#fff}
+  .phase[data-ph="over"]{background:#f2b632; border-color:#f2b632; color:#201600}
+  .after{display:flex; justify-content:space-between; gap:10px; padding:10px 6px; font-size:16px; color:var(--ink2); font-variant-numeric:tabular-nums}
+  .after b{color:var(--ink); white-space:nowrap}
+  .adj{display:flex; align-items:center; gap:6px; padding:4px 0 10px}
+  .adj .btn{min-width:50px; min-height:50px; padding:0; font-size:17px}
+  .adj .mid{flex:1; min-width:0; text-align:center; font-size:12px; color:var(--ink2); line-height:1.1}
+  .adj input{width:100%; min-height:44px; border:0; background:transparent; text-align:center; font-size:22px; font-weight:700; padding:2px 0; font-variant-numeric:tabular-nums}
+  .live .tapbtn{min-height:120px; font-size:28px; border-radius:24px}
+  .live .tapbtn.start{min-height:168px; font-size:40px; margin-bottom:8px}
+  .live .tapbtn.start small{font-size:17px}
+  .phase[data-ph="ready"]{border-color:var(--accent); min-height:190px}
+  .readyhd{text-align:center; margin:0 0 12px} .readyhd>b{font-family:var(--serif); font-size:19px; font-weight:600}
+  .kit{display:flex; gap:8px; margin:10px 0 6px} .kit span{flex:1; font-size:13px; color:var(--ink2)}
+  .kit b{display:block; font-family:var(--round); font-size:22px; line-height:1.2; color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .readyhd .sub b{color:var(--accent-t)}
+  .live .tapbtn small{display:block; font-size:15px; font-weight:600; opacity:.9; margin-top:2px}
+  .ratebig .rate button{min-height:56px; font-size:17px}
+  .numsline{font-family:var(--round); font-weight:700; font-size:17px; font-variant-numeric:tabular-nums}
+  textarea.auto{field-sizing:content; min-height:46px}
+  .rowmore{padding:0 12px 14px}
+  .li .sub b,.set b{color:var(--accent-t)}
+  .upto{display:none; font-size:.5em; font-weight:600; letter-spacing:0} .phase[data-ph="wait"] .upto{display:inline}
+  .li.foldh{padding:10px 12px; min-height:60px}
+  .tiles{align-items:flex-start}
+  textarea.auto{resize:none} textarea.auto.note{min-height:78px}
+  .foto.ph{font-family:var(--serif); font-size:22px; font-weight:600; color:var(--ink2); text-transform:uppercase}
+  .nm .by{font-weight:400; color:var(--ink2)}
+  .phase[data-ph="wait"] .cd,.phase[data-ph="dd"] .cd{order:1; font-weight:800; font-size:clamp(84px,27vw,120px); line-height:1; letter-spacing:-.02em; margin:6px 0 4px}
+  .phase[data-ph="wait"] .big,.phase[data-ph="dd"] .big{order:2; font-size:52px; margin:4px 0 0; letter-spacing:-.01em} .phase[data-ph="wait"] .what{order:3}
+  .phase[data-ph="wait"] .big.word,.phase[data-ph="dd"] .big.word{font-size:22px; font-weight:600}
+  .phase[data-ph="wait"] .bar2,.phase[data-ph="dd"] .bar2{background:var(--accent); opacity:1}
 </style>
 </head>
 <body>
 <div id="app">
-  <header class="brand">
-    <span class="t">Cuaderno</span>
-    <span class="s">registro de café</span>
-  </header>
   <main id="main"></main>
 </div>
 <nav id="tabs"></nav>
@@ -321,7 +432,9 @@ const RECIPES=[
 const SCHEMA=5;
 let S=loadS();
 let ui={tab:'brew', view:null, brewId:null, histId:null, beanEdit:null, equipEdit:null, editDetail:false,
-        histQ:'', histN:20, syncing:false, syncErr:'', beanPick:false, recipeFor:null};
+        histQ:'', histN:20, syncing:false, syncErr:'', beanPick:false, recipeFor:null,
+        beanPage:null, beanFrom:null, cafes:'bolsas', rankBy:'avg', homeSort:'rec', histF:'todo', fold:{}, src:null, pristine:null, planBase:null,
+        rateKeep:[], reveal:false};
 let RT={int:null, curIdx:-1, c5:false, c0:false, ac:null, wl:null};
 
 function migrate(s){
@@ -373,17 +486,14 @@ function save(){ S.updatedAt=new Date().toISOString(); try{ localStorage.setItem
 const uid=()=>Math.random().toString(36).slice(2,10);
 const bean=id=>S.beans.find(b=>b.id===id);
 const brew=id=>S.brews.find(b=>b.id===id);
-/* La preparación que está en pantalla. En Historial es la que se abrió
-   (`histId`), aunque quede otra a medio cerrar en la pestaña Preparar:
-   `ui.brewId` sigue puesto hasta que se toca «Listo», y antes las
-   ediciones del historial iban a parar a esa otra. */
-const curBrew=()=>brew(ui.tab==='history'? ui.histId : (ui.brewId||ui.histId));
+/* La preparación que está en pantalla. El detalle (`histId`) tapa a la que
+   esté en marcha, así que manda él: si no, editar una preparación vieja
+   escribía en la recién guardada. */
+const curBrew=()=>brew(ui.histId||ui.brewId);
 const gear=id=>S.equip.find(g=>g.id===id);
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const fmt=t=>{ if(t==null||isNaN(t)) return '–'; t=Math.round(t); return Math.floor(t/60)+':'+String(t%60).padStart(2,'0'); };
-const fmtd=t=>{ const m=Math.floor(t/60), s=t-m*60; return m+':'+ (s<10?'0':'') + s.toFixed(1); };
 const parseT=str=>{ const m=/^(\d+):([0-5]?\d)$/.exec((str||'').trim()); return m? (+m[1])*60+(+m[2]) : null; };
-/* Fecha local, no UTC: con toISOString, pasadas las 20:00 en Bolivia salía la fecha de mañana. */
 const today=()=>{ const d=new Date(), p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); };
 const dpr=(roast,d)=>{ if(!roast) return null; return Math.round((new Date(d||today())-new Date(roast))/86400000); };
 const isQuick=b=>b.status==='scored' && !!b.quick;
@@ -413,14 +523,45 @@ function grindHint(b){
     let mv='';
     if(a!=null && t!=null){ const d=Math.round((t-a)*100)/100;
       mv= d===0? ' · <b>no lo muevas</b>'
-        : ' → gira <b>'+(d>0?'+':'−')+String(Math.abs(d)).replace('.',',')+' clic'+(Math.abs(d)===1?'':'s')+'</b> ('+(d>0?'más grueso':'más fino')+')'; }
-    return esc(g.name)+' está en <b>'+esc(g.pos)+'</b>'+mv;
+        : ': gira <b>'+(d>0?'+':'−')+String(Math.abs(d)).replace('.',',')+' clic'+(Math.abs(d)===1?'':'s')+'</b> ('+(d>0?'más grueso':'más fino')+')'; }
+    return 'está en <b>'+esc(g.pos)+'</b>'+mv;
   }).join('<br>');
 }
 const scoredOf=bid=>S.brews.filter(b=>b.beanId===bid && bid && b.status==='scored' && hasScores(b));
 const norm=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const HIST_PAGE=20;
+const svgI=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+const ICO={
+  brew:svgI('<path d="M4 5h16l-5.5 9h-5z"/><path d="M8 14h8M12 17v3M7 20h10"/>'),
+  beans:svgI('<path d="M6 8l1.5-4h9L18 8v11a1.5 1.5 0 0 1-1.500 1.500h-9A1.500 1.500 0 0 1 6 19z"/><path d="M6 8h12"/><ellipse cx="12" cy="14" rx="2.300" ry="3.200"/><path d="M12 11c-1 2 1 4 0 6"/>'),
+  undo:svgI('<path d="M8 5L4 9l4 4"/><path d="M4 9h10a5.500 5.500 0 0 1 0 11h-3"/>'),
+  history:svgI('<path d="M6 3.500h11a1.500 1.500 0 0 1 1.500 1.500v14a1.500 1.500 0 0 1-1.500 1.500H6z"/><path d="M6 3.500v17M9.500 8.500h5.500M9.500 12h5.500"/>'),
+  gear:svgI('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>'),
+  back:svgI('<path d="M15 5l-7 7 7 7"/>')
+};
+/* 2026-12-15 → «hoy», «ayer», «15 dic», «15 dic 2025». */
+function fdate(d){
+  if(!d) return 'sin fecha';
+  const n=daysBetween(d); if(n===0) return 'hoy'; if(n===1) return 'ayer';
+  const p=d.split('-'); return (+p[2])+' '+(MESES[(+p[1])-1]||'').slice(0,3)+(p[0]!==today().slice(0,4)?' '+p[0]:'');
+}
+/* Barra de arriba. Con `back` es una pantalla dentro de otra; sin él, una pestaña. */
+function bar(title, back, right){
+  return '<div class="bar'+(back?' flowbar':'')+'">'+
+    (back?'<button class="icbtn" data-act="'+back+'" aria-label="Volver">'+ICO.back+'</button>':'')+
+    '<h1>'+title+'</h1>'+(right||(back?'<span style="width:44px"></span>':''))+'</div>';
+}
+/* Pliegue: el estado vive en `ui.fold`, porque render() rehace todo el HTML. */
+function fold(k, title, sum, body){
+  const o=!!ui.fold[k];
+  return '<div class="fold'+(o?' open':'')+'"><button class="foldh" data-act="fold" data-k="'+k+'" aria-expanded="'+o+'">'+
+    '<span class="grow"><span class="k">'+title+'</span>'+(sum?'<span class="sub" style="display:block">'+sum+'</span>':'')+'</span><span class="chev">›</span></button>'+
+    (o?'<div class="foldb">'+body()+'</div>':'')+'</div>';
+}
+/* «Alto Abana Geisha — Elías Quispe»: el café en negrita, el productor detrás. */
+const nameHtml=n=>{ const p=String(n||'').split(' — '); return esc(p[0])+(p[1]?' <span class="by">'+esc(p.slice(1).join(' — '))+'</span>':''); };
+const foot=h=>'<div class="foot"><div>'+h+'</div></div>';
 /* --- gramos y coste por bolsa --- */
 const CURS={BOB:'Bs',USD:'$',EUR:'€'};
 const money=(n,cur)=>n==null?'–':(CURS[cur]||cur||'')+' '+(Math.round(n*100)/100).toFixed(2);
@@ -477,7 +618,7 @@ function fotoOf(kind,o){
 function fotoTag(kind,o,w,h){
   const u=fotoOf(kind,o), st='width:'+w+'px;height:'+h+'px';
   return u? '<img class="foto" alt="" src="'+u+'" style="'+st+'">'
-          : '<div class="foto ph" style="'+st+'">'+(kind==='bean'?'☕':'⚙︎')+'</div>';
+          : '<div class="foto ph" aria-hidden="true" style="'+st+'">'+esc(String(o&&o.name||'?').trim().charAt(0))+'</div>';
 }
 function fotoEdit(kind,o){
   const has=!!fotoOf(kind,o);
@@ -596,6 +737,60 @@ function bestBrew(bid, exceptId){
   return {b:best, by:rated.length?'rating':'radar'};
 }
 const hasRating=b=>b.rating!=null;
+const shortSet=b=>[b.grindSetting?'molienda '+b.grindSetting:'', b.dose?b.dose+' g':'', b.ratio?'1:'+String(b.ratio).replace('.',','):''].filter(Boolean).join(' · ');
+/* Lo mismo sin la palabra «molienda», y con el método delante si no es el de la última vez. */
+function tinySet(b){ const l=S.brews.filter(x=>x.kind!=='externa'&&x.status==='scored').slice(-1)[0];
+  return (l&&l.method!==b.method&&b.method? b.method+' · ':'')+shortSet(b).replace('molienda ',''); }
+/* De dónde pueden salir los ajustes de una preparación nueva: la mejor de
+   ese grano, la última de ese grano y la última de todas. */
+function sources(bid, exceptId, all){
+  const own=S.brews.filter(b=>b.kind!=='externa' && b.status==='scored' && b.id!==exceptId);
+  const best=bestBrew(bid, exceptId), lastB=beanBrews(bid).filter(b=>b.id!==exceptId).slice(-1)[0], last=own.slice(-1)[0], out=[];
+  if(best) out.push({b:best.b, t:best.by==='rating'?'Tu mejor, '+best.b.rating:'Mejor araña', by:best.by});
+  if(lastB && !out.some(o=>o.b.id===lastB.id)) out.push({b:lastB, t:'Última suya', by:'bean'});
+  if(last && !out.some(o=>o.b.id===last.id)) out.push({b:last, t:'La anterior', by:'last'});
+  /* Solo interesan las que dicen algo distinto de las anteriores. */
+  const sig=b=>settingsOf(b).join('|')+JSON.stringify((b.plan||[]).map(p=>[p.targetW,p.startT,p.endT]));
+  return all? out : out.filter((o,i)=>!out.slice(0,i).some(p=>sig(p.b)===sig(o.b)));
+}
+/* La que se usa si no se toca nada: la mejor con nota; si no hay notas, la
+   última con ese grano; si es nuevo, la última de todas. */
+function startSource(bid, exceptId){ const o=sources(bid, exceptId, true), lastB=beanBrews(bid).filter(b=>b.id!==exceptId).slice(-1)[0];
+  return o.find(x=>x.by==='rating') || (lastB&&{b:lastB, by:'bean'}) || o.find(x=>x.by==='last') || null; }
+/* Copia los ajustes de `src` a `b`, que está en montaje. */
+function fillFrom(b, src, done){
+  ['method','grindSetting','dose','ratio','water','temp','waterProfile'].forEach(k=>{ b[k]=src[k]; });
+  b.gearIds=(src.gearIds||[]).filter(id=>gear(id));
+  if(done && (src.events||[]).length) b.plan=planAsDone(src);
+  else {
+    if(src.plan && src.plan.length) b.plan=src.plan.map(p=>({label:p.label,targetW:p.targetW,startT:p.startT,endT:p.endT}));
+    /* `water` de una preparación cerrada es lo que marcó la báscula; aquí se quiere el objetivo. */
+    if(b.dose>0 && b.ratio>0) b.water=Math.round(b.dose*b.ratio);
+  }
+  ui.src=src.id; planMark(b);
+}
+/* --- el plan sigue a la dosis ---
+   Al cambiar dosis, ratio o agua, los pesos del plan se escalan desde una
+   foto fija (`ui.planBase`), no desde el valor anterior: así teclear «2» y
+   luego «25» no estropea el redondeo. El bloom va con la dosis; el resto,
+   con el agua. Nunca se vuelve a aplicar la receta: el bloom puede estar
+   cambiado a mano (3× en vez de 2×). */
+function planMark(b){ ui.planBase={id:b.id, dose:+b.dose, water:+b.water, plan:b.plan.map(p=>Object.assign({},p))}; }
+function planScale(b){
+  const B=ui.planBase; if(b.status!=='setup' || !B || B.id!==b.id || !(B.dose>0&&B.water>0&&b.dose>0&&b.water>0)) return;
+  const n=B.plan.filter(p=>p.targetW!=null).length;
+  b.plan.forEach((p,i)=>{ const o=B.plan[i]; if(!o||o.targetW==null) return;
+    const bloom=i===0 && n>1 && n<5 && /^bloom/i.test(o.label||'');
+    p.targetW=Math.round(o.targetW*(bloom? b.dose/B.dose : b.water/B.water)); });
+}
+/* El plan no llega al agua pedida (salvo el helado, que vierte solo el 60 %). */
+function planGap(b){
+  const w=b.plan.map(p=>p.targetW).filter(x=>x!=null), end=w.length?Math.max.apply(null,w):null;
+  if(end==null || !(b.water>0) || Math.abs(end-b.water)<=3 || Math.abs(end-b.water*.6)<=3) return null;
+  return end;
+}
+const planName=b=>{ const k=b.plan.map(p=>p.label).join('|'); const i=RECIPES.findIndex(r=>r.make(20,300).map(p=>p.label).join('|')===k); return i; };
+
 function starsHtml(b, sm){
   let h='<div class="rate'+(sm?' sm':'')+'">';
   for(let n=0;n<=10;n++) h+='<button class="'+(b.rating===n?'on':'')+'" data-act="rate" data-id="'+b.id+'" data-n="'+n+'" aria-label="'+n+' de 10">'+n+'</button>';
@@ -652,6 +847,8 @@ function execHtml(b){
   return out.length? '<div class="exec">Ejecución: '+out.join(' · ')+'</div>' : '';
 }
 /* ¿Se apartó de lo normal lo bastante como para ofrecer «lo que hice»? */
+function oddTxt(b){ const e=execOf(b); if(!e) return ''; const o=execOdd(b,e);
+  return [o.late?'vertidas '+Math.round(Math.abs(e.late))+' s '+(e.late>0?'tarde':'antes'):'', o.w?'agua '+sgn(e.w,' g'):'', o.drain?'drenaje '+Math.round(e.drain)+' s':''].filter(Boolean).join(' · '); }
 function diverged(b){ const o=execOdd(b); return !!(o.late||o.w); }
 /* El plan tal como se ejecutó: pesos y tiempos reales. */
 function planAsDone(b){
@@ -665,17 +862,20 @@ function planAsDone(b){
     return p; });
 }
 /* (C) Nota media por valor de un ajuste, para un grano. */
-function byParam(bid, key){
+function byParam(bid, key, met){
   const g={};
-  beanBrews(bid).filter(hasRating).forEach(b=>{ const v=String(b[key]==null?'':b[key]); if(v==='') return;
+  beanBrews(bid).filter(b=>hasRating(b) && norm(b.method)===met).forEach(b=>{ const v=String(b[key]==null?'':b[key]); if(v==='') return;
     (g[v]=g[v]||[]).push(b.rating); });
   return Object.keys(g).map(v=>({v, n:g[v].length, avg:g[v].reduce((x,y)=>x+y,0)/g[v].length}))
     .sort((a,b)=>(numOrNull(a.v)||0)-(numOrNull(b.v)||0));
 }
+/* Nunca se mezclan métodos: 36 g en prensa y 20 g en V60 no son comparables. */
 function paramTable(bid){
-  let h='';
+  const ms={}; beanBrews(bid).filter(hasRating).forEach(b=>{ ms[norm(b.method)]=b.method; });
+  let h=''; const many=Object.keys(ms).length>1;
+  Object.keys(ms).forEach(met=>{ const h0=h; h='';
   [['grindSetting','Molienda'],['ratio','Ratio 1:'],['dose','Dosis g'],['temp','Temp °C']].forEach(k=>{
-    const T=byParam(bid,k[0]); if(T.length<2) return;
+    const T=byParam(bid,k[0],met); if(T.length<2) return;
     const solid=T.filter(t=>t.n>=2).sort((a,b)=>b.avg-a.avg);
     let tip='';
     if(solid.length>=2 && solid[0].avg-solid[1].avg>=1)
@@ -684,7 +884,8 @@ function paramTable(bid){
     h+='<div style="margin-top:8px"><div class="small"><b>'+k[1]+'</b></div><div class="ptab">'+
       T.map(t=>'<span'+(t.n<2?' class="thin"':'')+'><b>'+esc(t.v)+'</b> '+coma(t.avg)+' <small>('+t.n+')</small></span>').join('')+'</div>'+tip+'</div>';
   });
-  return h? '<div class="reciperow"><div class="small"><b>Nota media por ajuste</b> · entre paréntesis, cuántas tazas</div>'+h+
+  h=h0+(h&&many?'<div style="margin-top:12px;font-weight:600">'+esc(ms[met])+'</div>':'')+h; });
+  return h? '<div class="card"><div class="small">Nota media por valor. Entre paréntesis, cuántas tazas.</div>'+h+
     '<div class="muted" style="margin-top:6px">Con una sola taza el número dice poco.</div></div>' : '';
 }
 /* ---------- ranking de cafés ----------
@@ -696,67 +897,88 @@ function beanRank(){
     return {be, n:r.length, avg:r.reduce((x,y)=>x+y,0)/r.length, top:top.reduce((x,y)=>x+y,0)/top.length, min:r[r.length-1]}; })
     .filter(Boolean).sort((a,b)=>b.avg-a.avg || b.top-a.top);
 }
-function rankHtml(){
-  const R=beanRank(); if(!R.length) return '';
-  return '<details class="guia" style="margin-top:14px"><summary>Ranking de cafés ('+R.length+')</summary>'+
-    '<div class="card" style="margin-top:8px"><div class="muted">Media = cómo sale pase lo que pase. Techo = media de sus 3 mejores tazas. Con menos de 3 tazas, tómalo con cuidado.</div>'+
-    '<table class="rank"><tr><th></th><th>Media</th><th>Techo</th><th>Peor</th><th>Tazas</th></tr>'+
-    R.map((r,i)=>'<tr'+(r.n<3?' class="thin"':'')+'><td>'+(i+1)+'. '+esc(r.be.name)+(r.be.finished?' <span class="muted">(terminada)</span>':'')+
-      (r.be.producer?'<div class="muted">'+esc(r.be.producer)+'</div>':'')+'</td><td><b>'+coma(r.avg)+'</b></td><td>'+coma(r.top)+'</td><td>'+r.min+'</td><td>'+r.n+'</td></tr>').join('')+
-    '</table></div></details>';
+/* ---------- ficha de un café ---------- */
+const beanAvg=bid=>{ const r=beanBrews(bid).filter(hasRating).map(b=>b.rating); return r.length? {avg:r.reduce((x,y)=>x+y,0)/r.length, n:r.length} : null; };
+const avgTag=bid=>{ const a=beanAvg(bid); return a? '<span class="avg"><b>'+coma(a.avg)+'</b>media</span>' : ''; };
+/* Mientras hay una taza de este café sin cerrar, lo escrito antes se tapa:
+   leerlo condiciona la cata. Se puede destapar a propósito. */
+const blindNow=bid=>!ui.reveal && S.brews.some(b=>b.beanId===bid && b.status!=='scored');
+const blindMsg=()=>'<div class="blind">'+(canUse()?'Vas a preparar este café':'Tienes una taza de este café sin cerrar')+': las notas y arañas anteriores están tapadas.<br><button class="lnk" data-act="reveal">Verlas igualmente</button></div>';
+const canUse=()=>{ const c=brew(ui.brewId); return !!(ui.tab==='brew' && ui.view==='setup' && c && c.status==='setup'); };
+/* Una preparación dentro de la ficha: fila compacta que se abre. Las que no
+   tienen nota enseñan la fila de números ya abierta, para poder poner nota a
+   varias seguidas; se quedan así mientras no se salga (`rateKeep`). */
+function beanBrewRow(x, best){
+  const k='b-'+x.id, o=!!ui.fold[k], isBest=best && best.id===x.id, hide=blindNow(x.beanId);
+  const tr=hasScores(x)? POS_AX.filter(a=>x.scores[a[0]]!=null).map(a=>'<span>'+a[1]+' '+coma(x.scores[a[0]])+'</span>').join('')+
+      (x.scores.bitter!=null?'<span class="neg">Amargor '+coma(x.scores.bitter)+'</span>':'') : '';
+  const odd=o?'':oddTxt(x);
+  let h='<div class="fold'+(o?' open':'')+'"><button class="li foldh" data-act="fold" data-k="'+k+'" aria-expanded="'+o+'"><span class="grow">'+
+    '<span class="nm">'+fdate(x.date)+'</span> <span class="muted">'+brewTitle(x)+(isBest?' · </span><b style="color:var(--accent-t);font-size:13px">la mejor</b><span>':'')+'</span>'+
+    '<span class="sub" style="display:block">'+(settingsHtml(x, isBest?null:best))+'</span>'+
+    (odd?'<span class="exec" style="display:block;color:var(--warn)">'+odd+'</span>':'')+'</span>'+
+    (starsRo(x)||'<span class="muted">sin nota</span>')+'<span class="chev">›</span></button>';
+  if(o || ui.rateKeep.includes(x.id)) h+='<div class="rowmore">'+starsHtml(x)+'</div>';
+  if(o) h+='<div class="rowmore">'+
+      (hide? ((tr||x.notes)?'<div class="muted">Notas y araña tapadas.</div>':'')
+           : (x.notes?'<div>'+esc(x.notes)+'</div>':'')+(tr?'<div class="traits">'+tr+'</div>':''))+
+      execHtml(x)+
+      '<div class="row" style="margin-top:10px"><button class="btn primary grow" data-act="useBrew" data-id="'+x.id+'">'+(canUse()?'Usar esta receta':'Repetir')+'</button>'+
+      '<button class="btn" data-act="recipeDetail" data-id="'+x.id+'">Ver todo</button></div>'+
+      (diverged(x)?'<button class="btn block" data-act="useBrew" data-id="'+x.id+'" data-done="1" style="margin-top:8px">Usar lo que hice (pesos y tiempos reales)</button>':'')+'</div>';
+  return h+'</div>';
 }
-
-/* Tarjeta en la preparación: la mejor receta de este grano. Sin notas ni
-   araña, para no condicionar la cata a ciegas: eso está en «Comparar». */
-function bestCard(b){
-  const all=beanBrews(b.beanId).filter(x=>x.id!==b.id);
-  if(!b.beanId || !all.length) return '';
-  const best=bestBrew(b.beanId, b.id);
-  const cmp='<button class="btn" data-act="recipesOpen" data-id="'+b.beanId+'">Comparar las '+all.length+'</button>';
-  if(!best) return '<div class="bestcard"><div class="small">'+all.length+' preparación'+(all.length===1?'':'es')+
-    ' con este grano, ninguna valorada. Ponles nota y aquí saldrá la mejor.</div>'+
-    '<div class="row" style="margin-top:8px">'+cmp+'</div></div>';
-  const x=best.b, same=sameSettings(x,b);
-  return '<div class="bestcard"><div class="small"><b>'+(best.by==='rating'?'Tu mejor preparación':'La mejor según la araña')+'</b> · '+
-      brewTitle(x)+' · '+esc(x.date)+' '+starsRo(x)+'</div>'+
-    '<div style="margin-top:4px">'+settingsHtml(x,b)+'</div>'+
-    (best.by==='radar'?'<div class="muted">Sin notas aún: es una estimación (lo bueno menos el amargor).</div>':'')+
-    '<div class="row" style="margin-top:8px">'+
-      (same? '<span class="small grow">✓ Ya tienes estos ajustes</span>'
-           : '<button class="btn primary grow" data-act="useBrew" data-id="'+x.id+'">Usar estos ajustes</button>')+cmp+'</div>'+
-    (diverged(x)? '<button class="btn block" data-act="useBrew" data-id="'+x.id+'" data-done="1" style="margin-top:8px">Usar lo que hice de verdad (pesos y tiempos reales)</button>' : '')+
-    '</div>';
+function brewListHtml(bid, exceptId){
+  const L=beanBrews(bid).filter(x=>x.id!==exceptId).slice().reverse(), best=bestBrew(bid, exceptId);
+  if(!L.length) return '<div class="card small">Aún no hay preparaciones terminadas con este café.</div>';
+  const pt=paramTable(bid);
+  return (pt?'<div class="sec"><h2>Qué ajuste te funciona</h2></div>'+pt:'')+
+    '<div class="sec"><h2>Preparaciones ('+L.length+')</h2><span class="muted">toca una para abrirla</span></div>'+
+    (blindNow(bid)?blindMsg()+'<div style="height:8px"></div>':'')+
+    '<div class="list">'+L.map(x=>beanBrewRow(x, best?best.b:null)).join('')+'</div>'+
+    '<div class="muted" style="margin:6px 4px">En verde, lo que cambia respecto a la mejor.</div>';
 }
-/* Hoja para comparar todas las preparaciones de un grano. */
+function vBean(be){
+  const best=bestBrew(be.id), a=beanAvg(be.id), perG=beanPerG(be);
+  const who=[be.roaster, be.producer].filter(Boolean).join(' · ');
+  const what=[be.variety, be.process, be.origin, be.altitude?be.altitude+' msnm':''].filter(Boolean).join(' · ');
+  let h=bar('', 'beanBack', '<button class="icbtn" data-act="beanEdit" data-id="'+be.id+'">Editar</button>')+
+    '<div class="row" style="align-items:flex-start;gap:14px">'+fotoTag('bean',be,112,148)+'<div class="grow" style="min-width:0">'+
+    '<h2 style="margin:0 0 4px;font-size:23px;line-height:1.15">'+esc(be.name)+'</h2>'+
+    (who?'<div class="sub">'+esc(who)+'</div>':'')+(what?'<div class="sub">'+esc(what)+'</div>':'')+
+    (a?'<div style="margin-top:6px"><b style="font-size:20px;font-family:var(--round)">'+coma(a.avg)+'</b> <span class="sub">de media en '+a.n+(a.n===1?' taza':' tazas')+'</span></div>':'')+
+    '</div></div>';
+  h+='<div class="card" style="margin-top:14px">'+(be.finished?'<b>Bolsa terminada</b>':'<div class="picktags" style="margin-top:0">'+freshTags(be)+'</div>'+wbar(be))+
+    '<div class="row" style="margin-top:8px"><span class="muted grow">'+(perG!=null?money(perG*100,be.currency)+' por 100 g':'')+'</span>'+
+    '<button class="lnk" data-act="beanFinish" data-id="'+be.id+'">'+(be.finished?'Volver a abrirla':'Marcar terminada')+'</button></div></div>';
+  if(best) h+='<div class="card" style="border-color:var(--accent)"><div class="row"><div class="grow"><b>'+(best.by==='rating'?'Tu mejor receta':'La mejor según la araña (estimación)')+'</b>'+
+      '<div class="sub">'+settingsHtml(best.b)+'</div><div class="muted">'+brewTitle(best.b)+' · '+fdate(best.b.date)+'</div></div>'+starsRo(best.b)+'</div>'+
+      (diverged(best.b)?'<button class="lnk" data-act="useBrew" data-id="'+best.b.id+'" data-done="1">Usar lo que hice de verdad ese día ›</button>':'')+'</div>';
+  if((be.bagNotes||be.notes) && !blindNow(be.id)) h+='<div class="folds">'+fold('bag','Notas de la bolsa','Pueden adelantarte sabores',()=>
+      (be.bagNotes?'<div>'+esc(be.bagNotes)+'</div>':'')+(be.notes?'<div class="sub" style="margin-top:6px">'+esc(be.notes)+'</div>':''))+'</div>';
+  h+=brewListHtml(be.id);
+  if(!be.finished) h+=foot('<button class="btn primary grow" data-act="brewBean" data-id="'+be.id+'">Preparar este café</button>');
+  return h;
+}
+/* La misma lista, como hoja encima del montaje. */
 function recipeSheet(){
   const be=bean(ui.recipeFor); if(!be) return '';
-  const cur=brew(ui.brewId), inSetup=ui.tab==='brew' && ui.view==='setup' && cur;
-  const L=beanBrews(be.id).filter(x=>!inSetup || x.id!==cur.id).slice().reverse();
-  const best=bestBrew(be.id, inSetup?cur.id:null), ref=best?best.b:null;
-  let h='<div class="sheetbg" data-act="recipesClose"><div class="sheet" data-act="noop">'+
+  return '<div class="sheetbg" data-act="recipesClose"><div class="sheet" data-act="noop">'+
     '<div class="sheethead"><b>'+esc(be.name)+'</b><button class="btn" data-act="recipesClose" aria-label="Cerrar">✕</button></div>'+
-    '<div class="sheetbody"><div class="muted">Toca un número para valorar de 0 a 10. En negrita, lo que cambia respecto a la mejor.</div>';
-  if(!L.length) h+='<div class="card small">Aún no hay preparaciones terminadas con este grano.</div>';
-  h+=paramTable(be.id);
-  L.forEach(x=>{
-    const isBest=ref && x.id===ref.id;
-    const tr=hasScores(x)? POS_AX.filter(a=>x.scores[a[0]]!=null).map(a=>'<span>'+a[1]+' '+coma(x.scores[a[0]])+'</span>').join('')+
-        (x.scores.bitter!=null?'<span class="neg">Amargor '+coma(x.scores.bitter)+'</span>':'') : '';
-    h+='<div class="reciperow'+(isBest?' best':'')+'">'+
-      '<div class="row"><div class="grow"><span class="num">'+brewTitle(x)+'</span> <span class="small">'+esc(x.date)+'</span>'+
-        (isBest?' <span class="pill scored">mejor</span>':'')+'</div>'+starsRo(x)+'</div>'+
-      '<div style="margin-top:6px">'+starsHtml(x,true)+'</div>'+
-      '<div class="set" style="margin-top:4px">'+settingsHtml(x, isBest?null:ref)+
-        (x.drawdownT?' · <span class="small">fin '+fmt(x.drawdownT)+'</span>':'')+'</div>'+
-      (tr?'<div class="traits">'+tr+'</div>':'')+
-      (x.notes?'<div class="small" style="margin-top:4px">'+esc(x.notes)+'</div>':'')+
-      execHtml(x)+
-      '<div class="row" style="margin-top:8px"><button class="btn grow" data-act="useBrew" data-id="'+x.id+'">'+
-        (inSetup?'Usar el plan':'Preparar con el plan')+'</button>'+
-        (diverged(x)?'<button class="btn grow" data-act="useBrew" data-id="'+x.id+'" data-done="1">Usar lo que hice</button>':'')+
-        '<button class="btn" data-act="recipeDetail" data-id="'+x.id+'">Ver</button></div></div>';
-  });
-  return h+'</div></div></div>';
+    '<div class="sheetbody">'+brewListHtml(be.id, canUse()?ui.brewId:null)+'</div></div></div>';
+}
+function vRank(){
+  const R=beanRank(); if(!R.length) return '<div class="card small">Pon nota a tus preparaciones y aquí saldrán tus cafés, del mejor al peor.</div>';
+  const by=ui.rankBy, srt=L=>L.sort((a,b)=>b[by]-a[by] || b.avg-a.avg), A=srt(R.filter(r=>r.n>=3)), B=srt(R.filter(r=>r.n<3));
+  const row=(r,i)=>'<button class="li" data-act="beanOpen" data-id="'+r.be.id+'">'+(i!=null?'<span class="avg" style="min-width:20px"><b style="font-size:15px;color:var(--ink2)">'+(i+1)+'</b></span>':'')+
+      fotoTag('bean',r.be,40,52)+'<span class="grow"><span class="nm">'+nameHtml(r.be.name)+'</span><span class="sub" style="display:block">'+
+      (by==='avg'?'techo '+coma(r.top):'media '+coma(r.avg))+' · peor '+r.min+' · '+r.n+(r.n===1?' taza':' tazas')+(r.be.finished?' · terminada':'')+'</span></span>'+
+      '<span class="avg"><b>'+coma(r[by])+'</b>'+(by==='avg'?'media':'techo')+'</span></button>';
+  return '<div class="seg" style="margin-top:10px"><button data-act="setUi" data-k="rankBy" data-v="avg" class="'+(by==='avg'?'on':'')+'">Por media</button>'+
+    '<button data-act="setUi" data-k="rankBy" data-v="top" class="'+(by==='top'?'on':'')+'">Por techo</button></div>'+
+    '<div class="muted" style="margin:8px 4px">'+(by==='avg'?'Media: cómo sale el café pase lo que pase con la receta y la ejecución.':'Techo: hasta dónde llega. Es la media de sus 3 mejores tazas.')+'</div>'+
+    '<div class="list">'+A.map(row).join('')+'</div>'+
+    (B.length?'<div class="sec"><h2>Con menos de 3 tazas</h2><span class="muted">aún dice poco</span></div><div class="list">'+B.map(r=>row(r)).join('')+'</div>':'');
 }
 
 /* ---------- selector de grano ---------- */
@@ -810,6 +1032,22 @@ function freshTags(be, refDate){
   else h+='<span class="roast none">sin abrir</span>';
   return h;
 }
+/* Tazas que quedan, con la dosis habitual. `plus` devuelve los gramos que ya
+   reserva la preparación en montaje. */
+const doseOf=bid=>{ const x=usesOf(bid).slice(-1)[0] || S.brews.filter(b=>b.kind!=='externa'&&b.dose>0).slice(-1)[0]; return (x&&+x.dose>0)?+x.dose:15; };
+function cupsLeft(be, plus){ const r=beanRemain(be); return r==null?null:Math.max(0,Math.floor((r+(plus||0)+2)/doseOf(be.id))); }
+function cupsTag(be, plus){
+  const n=cupsLeft(be,plus); if(n==null) return '';
+  const g=Math.round(beanRemain(be)+(plus||0));
+  return n===0? '<span class="stale">'+(g>2?'quedan '+g+' g':'vacía')+'</span>' : n===1? '<span class="late">1 taza</span>' : '<span>~'+n+' tazas</span>';
+}
+/* Una sola frase de frescura: si está abierta mandan los días abierta; si no, el tueste. */
+function freshOne(be){
+  const od=openDate(be.id);
+  if(od){ const d=Math.max(0,daysBetween(od)); return '<span class="'+openState(d).k+'">'+(d===0?'abierta hoy':'abierta '+d+' d')+'</span>'; }
+  if(be.roastDate){ const d=dpr(be.roastDate), st=roastState(d,false); return '<span class="'+st.k+'">'+d+' d de tueste</span>'; }
+  return '<span class="none">sin fecha de tueste</span>';
+}
 /* El campo «Grano»: un botón con la foto que abre el selector. */
 function beanField(b){
   const be=bean(b.beanId);
@@ -817,18 +1055,18 @@ function beanField(b){
     '<div class="grow">'+(be? '<b>'+esc(be.name)+'</b><div class="small">'+
         esc([be.roaster, [be.variety,be.process].filter(Boolean).join(' · ')].filter(Boolean).join(' · '))+'</div>'+
         '<div class="picktags">'+freshTags(be,b.date)+'</div>'+wbar(be)
-      : '<b>'+(b.kind==='externa'?'(no está en mis granos)':'— elige el grano —')+'</b>')+
+      : '<b>'+(b.kind==='externa'?'(no está en mis cafés)':'— elige el grano —')+'</b>')+
     '</div><span class="muted">Cambiar ›</span></button>'+(ui.beanPick?beanSheet(b):'');
 }
 function beanSheet(b){
   const list=S.beans.filter(x=>!x.finished||x.id===b.beanId)
     .map((x,i)=>[lastUse(x.id),i,x]).sort((p,q)=> p[0]<q[0]?1 : p[0]>q[0]?-1 : q[1]-p[1]).map(x=>x[2]);
   let h='<div class="sheetbg" data-act="beanPickClose"><div class="sheet" data-act="noop">'+
-    '<div class="sheethead"><b>Elige el grano</b><button class="btn" data-act="beanPickClose" aria-label="Cerrar">✕</button></div>'+
+    '<div class="sheethead"><b>Elige el café</b><button class="btn" data-act="beanPickClose" aria-label="Cerrar">✕</button></div>'+
     '<div class="sheetbody">';
   if(b.kind==='externa') h+='<button class="pickrow'+(!b.beanId?' on':'')+'" data-act="beanPick" data-id="">'+
-    '<div class="grow"><b>No está en mis granos</b></div></button>';
-  if(!list.length) h+='<div class="card small">No hay bolsas abiertas — añade una en la pestaña <b>Granos</b>.</div>';
+    '<div class="grow"><b>No está en mis cafés</b></div></button>';
+  if(!list.length) h+='<div class="card small">No hay bolsas abiertas — añade una en la pestaña <b>Cafés</b>.</div>';
   list.forEach(be=>{
     const n=usesOf(be.id).length, lu=lastUse(be.id);
     const who=[be.roaster, be.producer].filter(Boolean).join(' · ');
@@ -900,6 +1138,9 @@ async function syncPush(auto){
 }
 
 /* Envío automático al guardar. Si no hay nube configurada no hace nada. */
+const PLAN_PROPIO='Tu plan no es de ninguna receta. Elige una y toca «Aplicar» para cambiarlo.';
+/* Cambios pequeños y seguidos (clics del molino): un solo envío al terminar. */
+function autoPushSoon(){ clearTimeout(RT.pushT); RT.pushT=setTimeout(autoPush, 4000); }
 function autoPush(){
   const sc=loadSync();
   if(!sc.token){ ui.syncErr=''; return; }
@@ -989,7 +1230,7 @@ function radarSvg(series, opts){
   opts=opts||{}; const size=opts.size||320, cx=size/2, cy=size/2, R=size/2-42;
   const pt=(i,v)=>{ const a=-Math.PI/2 + i*Math.PI/4; const r=R*v;
     return [cx+r*Math.cos(a), cy+r*Math.sin(a)]; };
-  let s='<svg id="'+(opts.id||'')+'" viewBox="0 0 '+size+' '+size+'" width="100%" style="max-width:'+size+'px;display:block;margin:0 auto;touch-action:manipulation">';
+  let s='<svg id="'+(opts.id||'')+'" viewBox="-46 0 '+(size+92)+' '+size+'" width="100%" style="max-width:'+(size+92)+'px;display:block;margin:0 auto;touch-action:manipulation">';
   for(let ring=1; ring<=5; ring++){
     const pts=AXES.map((_,i)=>pt(i,ring/5).join(',')).join(' ');
     s+='<polygon points="'+pts+'" fill="none" stroke="var(--line)" stroke-width="1"/>';
@@ -998,7 +1239,7 @@ function radarSvg(series, opts){
     s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+x+'" y2="'+y+'" stroke="var(--line)" stroke-width="1"/>';
     const [lx,ly]=pt(i,1.17);
     let anch='middle'; if(lx<cx-10)anch='end'; if(lx>cx+10)anch='start';
-    s+='<text x="'+lx+'" y="'+(ly+4)+'" text-anchor="'+anch+'" font-size="12" fill="var(--ink2)">'+ax[1]+'</text>';
+    s+='<text x="'+lx+'" y="'+(ly+4)+'" text-anchor="'+anch+'" font-size="14" fill="var(--ink2)">'+ax[1]+'</text>';
   });
   series.forEach(se=>{
     const vals=AXES.map((ax,i)=>({i, v: se.values[ax[0]]==null?0:se.values[ax[0]]}));
@@ -1013,7 +1254,7 @@ function bindRadarInput(svgId, values, onSet){
   const svg=document.getElementById(svgId); if(!svg) return;
   svg.addEventListener('pointerdown',ev=>{
     const r=svg.getBoundingClientRect(), size=320;
-    const x=(ev.clientX-r.left)/r.width*size - size/2, y=(ev.clientY-r.top)/r.height*size - size/2;
+    const x=(ev.clientX-r.left)/r.width*(size+92) - 46 - size/2, y=(ev.clientY-r.top)/r.height*size - size/2;
     const R=size/2-42;
     let ang=Math.atan2(y,x)+Math.PI/2; if(ang<0) ang+=2*Math.PI;
     const i=Math.round(ang/(Math.PI/4))%8;
@@ -1024,70 +1265,107 @@ function bindRadarInput(svgId, values, onSet){
 }
 
 /* ---------- pestañas ---------- */
-const TABS=[['brew','☕','Preparar'],['beans','🌱','Granos'],['equip','⚙️','Equipo'],['history','📓','Historial']];
+const TABS=[['brew','Preparar'],['beans','Cafés'],['history','Historial']];
 function renderTabs(){
   document.getElementById('tabs').innerHTML=TABS.map(t=>
-    '<button data-act="tab" data-tab="'+t[0]+'" class="'+(ui.tab===t[0]?'on':'')+'">'+
-    '<span class="ic">'+t[1]+'</span>'+t[2]+'</button>').join('');
+    '<button data-act="tab" data-tab="'+t[0]+'" class="'+(ui.tab===t[0]?'on':'')+'"'+(ui.tab===t[0]?' aria-current="page"':'')+'>'+
+    '<span class="ic">'+ICO[t[0]]+'</span>'+t[1]+'</button>').join('');
 }
+/* Qué pantalla es esta. Al cambiar de pantalla se empieza arriba; al volver
+   atrás (`RT.back`), donde estaba. */
+const viewKey=()=>[ui.tab, ui.cafes, ui.histId||[ui.tab==='brew'?ui.view:'', ui.tab==='beans'?ui.beanPage:''].join(), ui.beanEdit?'be':'', ui.equipEdit?'ee':'', ui.editDetail].join('|');
+const inFlow=()=>!!(ui.beanEdit||ui.equipEdit||(ui.histId&&ui.editDetail)||(!ui.histId&&((ui.tab==='brew'&&ui.view&&brew(ui.brewId))||(ui.tab==='beans'&&ui.beanPage&&bean(ui.beanPage)))));
 function render(){
+  const k=viewKey(), y=window.scrollY; RT.pos=RT.pos||{};
+  if(RT.key!==k && RT.key) RT.pos[RT.key]=y;
+  const sb=document.querySelector('.sheetbody'), sy=sb?sb.scrollTop:0, sf=RT.sheet;
   renderTabs();
   const m=document.getElementById('main');
   renderView(m);
   if(ui.recipeFor) m.insertAdjacentHTML('beforeend', recipeSheet());
+  const cl=document.body.classList, live=!ui.histId&&ui.tab==='brew'&&ui.view==='live'&&!!brew(ui.brewId), sheet=ui.recipeFor||(ui.beanPick?'pick':'');
+  cl.toggle('flow', inFlow()); cl.toggle('timer', live); cl.toggle('locked', !!sheet);
+  const sb2=document.querySelector('.sheetbody'); if(sb2 && sf===sheet) sb2.scrollTop=sy; RT.sheet=sheet;
+  if(RT.key!==k){ window.scrollTo(0, RT.back?(RT.pos[k]||0):0); RT.key=k; }
+  document.querySelectorAll('textarea.auto').forEach(t=>{ if(t.value) grow(t); });
+  RT.back=false;
 }
 function renderView(m){
-  if(ui.tab==='beans'){ m.innerHTML=vBeans(); return; }
+  if(ui.beanEdit){ m.innerHTML=vBeanForm(); return; }
+  if(ui.histId && brew(ui.histId)){ m.innerHTML=vDetail(brew(ui.histId)); return; }
+  if(ui.tab==='beans'){ const be=ui.beanPage&&bean(ui.beanPage); m.innerHTML= be? vBean(be) : vBeans(); return; }
   if(ui.tab==='equip'){ m.innerHTML=vEquip(); return; }
-  if(ui.tab==='history'){ m.innerHTML = ui.histId? vDetail(brew(ui.histId)) : vHistory(); return; }
+  if(ui.tab==='history'){ m.innerHTML=vHistory(); return; }
   const b=brew(ui.brewId);
   if(!ui.view || !b){ m.innerHTML=vStart(); return; }
   if(ui.view==='setup')   { m.innerHTML=vSetup(b); return; }
   if(ui.view==='setupExt'){ m.innerHTML=vSetupExt(b); return; }
   if(ui.view==='live')    { m.innerHTML=vLive(b); tickDom(); return; }
-  if(ui.view==='weights') { m.innerHTML=vWeights(b); return; }
+  if(ui.view==='weights'||ui.view==='quick'){ m.innerHTML=vClose(b); return; }
   if(ui.view==='taste')   { m.innerHTML=vTaste(b); afterTaste(b); return; }
-  if(ui.view==='quick')   { m.innerHTML=vQuick(b); return; }
   if(ui.view==='done')    { m.innerHTML=vDetail(b,true); return; }
   m.innerHTML=vStart();
 }
 
 /* ---------- vistas ---------- */
+/* --- inicio: qué bolsa preparo ahora ---
+   Dos de cada tres veces el café cambia respecto al anterior, así que la
+   primera decisión es la bolsa, no «nueva preparación». Tocar una bolsa abre
+   el montaje ya relleno. */
+const IN_USE_D=14;
+const gearBtn=()=>{ const sc=loadSync(), d=sc.gistId&&!sc.token||ui.syncErr?'stale':(sc.token?'ok':'off');
+  return '<button class="icbtn" data-act="tab" data-tab="equip" aria-label="Ajustes: equipo, nube y copia de seguridad">'+ICO.gear+'<span class="sync-dot '+d+'"></span></button>'; };
+function homeRow(be){
+  const s0=startSource(be.id), lbl=s0&&s0.by==='rating'?'Tu mejor':'Última';
+  return '<button class="li" data-act="brewBean" data-id="'+be.id+'">'+fotoTag('bean',be,52,66)+
+    '<span class="grow"><span class="nm">'+nameHtml(be.name)+'</span>'+
+    (s0&&s0.by!=='last'?'<span class="sub" style="display:block">'+lbl+': '+esc(tinySet(s0.b))+'</span>':'')+
+    '<span class="meta">'+freshOne(be)+cupsTag(be)+'</span></span>'+avgTag(be.id)+'</button>';
+}
+const homeTile=be=>'<button class="tile" data-act="brewBean" data-id="'+be.id+'">'+fotoTag('bean',be,112,112)+
+  '<div class="nm">'+esc(be.name)+'</div><div class="meta">'+freshOne(be)+'</div></button>';
+/* Terminar antes: primero lo que está a una taza de acabarse, luego lo que lleva más tiempo abierto. */
+function finishFirst(L){ const k=be=>{ const c=cupsLeft(be); return [c!=null&&c<=1?0:1, openDate(be.id)||'9']; };
+  return L.slice().sort((a,b)=>{ const x=k(a), y=k(b); return x[0]-y[0] || (x[1]<y[1]?-1:x[1]>y[1]?1:0); }); }
 function vStart(){
-  const open=S.brews.filter(b=>b.status!=='scored');
-  let h='<h2>¿Listo para preparar?</h2>';
-  S.equip.filter(isGrinder).forEach(g=>{
-    const n=numOrNull(g.pos);
-    h+='<div class="card grindcard"><div class="grindpos">'+(g.pos?esc(g.pos):'¿?')+'</div>'+
-       '<div class="grow"><b>'+esc(g.name)+'</b><div class="small">'+
-       (g.pos? 'Posición actual'+(n!=null?' (clics)':'')+(grindFromTxt(g)?' · '+grindFromTxt(g):'')
-             : 'Posición desconocida — ponla en Equipo')+'</div></div>'+
-       (n!=null? '<button class="btn" data-act="grindAdj" data-id="'+g.id+'" data-d="-1" aria-label="Un clic menos">−</button>'+
-                 '<button class="btn" data-act="grindAdj" data-id="'+g.id+'" data-d="1" aria-label="Un clic más">＋</button>' : '')+
-       '</div>';
-  });
-  if(!S.beans.length) h+='<div class="card small">Aún no hay granos — añade tu primera bolsa en la pestaña <b>Granos</b>.</div>';
-  h+='<button class="btn primary block" data-act="newBrew" style="min-height:64px;font-size:18px">＋ Nueva preparación</button>'+
-     '<button class="btn block" data-act="newExt" style="margin-top:8px">＋ Cata externa (cafetería, drip bag, café ajeno…)</button>';
-  if(open.length){
-    h+='<h3>Sin terminar</h3>';
-    open.slice().reverse().forEach(b=>{ const be=bean(b.beanId);
-      h+='<div class="card row"><div class="grow"><span class="num">'+brewTitle(b)+'</span>'+
-         '<div class="small">'+esc(be?be.name:(b.cafeTexto||'—'))+' · '+esc(b.date)+' · '+estado(b)+'</div></div>'+
-         '<button class="btn" data-act="resume" data-id="'+b.id+'">Seguir</button></div>';
-    });
-  }
+  const undone=S.brews.filter(b=>b.status!=='scored').slice().reverse();
+  let h=bar('Cuaderno', null, gearBtn());
+  const sc=loadSync(); if(ui.syncErr || (sc.gistId && !sc.token)) h+=syncCard();
+  undone.forEach((b,i)=>{ const be=bean(b.beanId), nm=esc(be?be.name:(b.cafeTexto||'—')), run=b.status==='live'&&!b.endedAt&&b.startedAt;
+    h+='<div class="alert row"><div class="grow"><b>'+(run?'En marcha':b.status==='setup'||!b.endedAt&&b.status==='live'?'A medio montar':'Sin cerrar')+'</b><div class="sub">'+brewTitle(b)+' · '+nm+' · '+fdate(b.date)+'</div></div>'+
+      '<button class="btn primary" data-act="resume" data-id="'+b.id+'">Seguir</button></div>'; });
+  /* La nota llega al beber, minutos después de guardar: se pide aquí, a un toque. */
   const last=S.brews.filter(b=>b.status==='scored').slice(-1)[0];
-  if(last){ const be=bean(last.beanId);
-    h+='<h3>'+(isQuick(last)?'Última preparación':'Última cata')+'</h3><div class="card" data-act="hist" data-id="'+last.id+'">'+
-       '<span class="num">'+brewTitle(last)+'</span> <span class="pill '+(isQuick(last)?'':'scored')+'">'+estado(last)+'</span>'+
-       '<div class="small">'+esc(be?be.name:(last.cafeTexto||''))+' · '+esc(last.date)+'</div></div>';
-  }
-  const sc=loadSync();
-  h+='<p class="footer-note">'+
-    (sc.gistId? 'Conectado a la nube · última sincronización: '+fmtDate(sc.lastPush||sc.lastPull)
-              : 'Datos en este dispositivo · configura la nube en Historial')+
-    '</p>';
+  if(last && daysBetween(last.date)<=1 && (!hasRating(last)||ui.rateKeep.includes(last.id))){ const be=bean(last.beanId);
+    h+='<div class="alert"><div class="row"><div class="grow"><b>¿Qué tal estaba?</b><div class="sub">'+[esc(be?be.name:last.cafeTexto), brewTitle(last), fdate(last.date)].filter(Boolean).join(' · ')+'</div></div>'+
+      '<button class="lnk" data-act="hist" data-id="'+last.id+'">Abrir ›</button></div>'+starsHtml(last)+'</div>'; }
+  /* Bolsa abierta sin café para otra taza: se pregunta, no se decide sola. */
+  if(!undone.length) S.beans.filter(be=>!be.finished && openDate(be.id) && beanRemain(be)!=null && beanRemain(be)<=3).forEach(be=>{
+    h+='<div class="alert row"><div class="grow"><b>¿Bolsa terminada?</b><div class="sub">'+esc(be.name)+' · quedan '+coma(Math.max(0,beanRemain(be)))+' g</div></div>'+
+      '<button class="btn primary" data-act="beanEmpty" data-id="'+be.id+'">Sí</button></div>'; });
+  S.equip.filter(isGrinder).forEach(g=>{ const n=numOrNull(g.pos);
+    h+='<div class="grindline"><span class="pos">'+(g.pos?esc(g.pos):'¿?')+'</span><span class="grow sub"><b style="color:var(--ink)">'+esc(g.name)+'</b><br>'+
+      (g.pos?'posición actual'+(g.posFrom==='manual'?', a mano':''):'posición desconocida: ponla en Ajustes')+'</span>'+
+      (n!=null?'<button class="btn" data-act="grindAdj" data-id="'+g.id+'" data-d="-1" aria-label="Un clic menos">−</button>'+
+               '<button class="btn" data-act="grindAdj" data-id="'+g.id+'" data-d="1" aria-label="Un clic más">＋</button>':'')+'</div>'; });
+  const all=S.beans.filter(b=>!b.finished), opened=all.filter(b=>openDate(b.id)), sealed=all.filter(b=>!openDate(b.id)).reverse();
+  if(!all.length) h+='<div class="card">'+(S.beans.length?'No tienes bolsas abiertas.':'Empieza por tu primera bolsa de café.')+
+      '<button class="btn primary block" data-act="beanNew" style="margin-top:10px">＋ Añadir café</button>'+
+      '<button class="btn block" data-act="newBrew" style="margin-top:8px">Preparar sin elegir café</button></div>';
+  if(opened.length){
+    const rec=opened.slice().sort((a,b)=>{ const i=x=>S.brews.lastIndexOf(usesOf(x.id).slice(-1)[0]); return i(b)-i(a); });
+    let L=rec, rest=[];
+    if(ui.homeSort==='rec'){ L=rec.filter(b=>daysBetween(lastUse(b.id))<=IN_USE_D); rest=rec.filter(b=>!L.includes(b)); if(!L.length){ L=rec; rest=[]; } }
+    else if(ui.homeSort==='top') L=rec.slice().sort((a,b)=>((beanAvg(b.id)||{}).avg||-1)-((beanAvg(a.id)||{}).avg||-1));
+    else L=finishFirst(rec);
+    h+=(opened.length>1?'<div class="seg" style="margin-bottom:10px">'+[['rec','Recientes'],['top','Mejor nota'],['fin','Por acabar']].map(x=>
+        '<button data-act="setUi" data-k="homeSort" data-v="'+x[0]+'" class="'+(ui.homeSort===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>':'')+
+      '<div class="list">'+L.map(homeRow).join('')+'</div>';
+    if(sealed.length) h+='<div class="sec"><h2>Por abrir</h2><span class="muted">'+sealed.length+'</span></div><div class="tiles">'+sealed.map(homeTile).join('')+'</div>';
+    if(rest.length) h+='<div class="sec"><h2>Abiertas y olvidadas</h2><span class="muted">más de '+IN_USE_D+' días sin tocar</span></div><div class="tiles">'+rest.map(homeTile).join('')+'</div>';
+  } else if(sealed.length) h+='<div class="sec"><h2>Por abrir</h2></div><div class="list">'+sealed.map(homeRow).join('')+'</div>';
+  h+='<button class="btn block" data-act="newExt" style="margin-top:20px">Cata fuera de casa</button>'+
+     '<div class="muted" style="text-align:center;margin-top:6px">Cafetería, drip bag o café de otra persona</div>';
   return h;
 }
 function brewTitle(b){ return b.kind==='externa'? ('Cata externa — '+(b.lugar||'¿?')) : ('Café '+b.coffeeNum); }
@@ -1114,7 +1392,7 @@ function gearGroups(){
   return groups.map((g,n)=>[order(g.k),n,g]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);
 }
 function gearChips(b){
-  if(!S.equip.length) return '<div class="muted">Sin equipo registrado — añádelo en la pestaña <b>Equipo</b> (molinillo, dripper, filtros, hervidor…).</div>';
+  if(!S.equip.length) return '<div class="muted">Sin equipo registrado — añádelo en <b>Ajustes</b> (molinillo, dripper, filtros, hervidor…).</div>';
   return '<div class="geargroups">'+gearGroups().map(gr=>
     '<div class="geargroup"><div class="geartype">'+esc(gr.label)+'</div><div class="chips">'+gr.items.map(g=>
       '<button class="chip'+(b.gearIds.includes(g.id)?' on':'')+'" data-act="gearTog" data-id="'+g.id+'">'+
@@ -1132,53 +1410,78 @@ function guia(){
   '<li><b>Método</b>: cambia UNA variable por vez, y predice antes de probar.</li>'+
   '</ul></details>';
 }
+function planView(b){
+  const w=planGap(b);
+  return '<ol class="plan">'+b.plan.map((p,i)=>{ const pr=b.plan[i-1], nx=pr&&pr.endT!=null&&p.startT!=null&&p.startT-pr.endT<5&&p.targetW!=null&&pr.targetW!=null;
+      return '<li><span class="t">'+fmt(p.startT)+'</span><span style="flex:1">'+esc(p.label)+(nx&&!/sin parar/i.test(p.label)?' <span class="muted">sin pausa</span>':'')+'</span>'+
+        (p.targetW!=null?'<span class="g">'+p.targetW+' g</span>':'')+'</li>'; }).join('')+'</ol>'+
+    (w!=null?'<div class="notice"><span class="grow">El plan llega a '+w+' g y has puesto '+b.water+' g de agua.</span><button class="lnk" data-act="planFit">Ajustar</button></div>':'');
+}
+/* Los campos que se repiten en el montaje y al editar una preparación. */
 function vSetup(b){
-  const recOpts=RECIPES.map((r,i)=>'<option value="'+i+'">'+esc(r.name)+'</option>').join('');
-  return '<h2>Café <input type="number" inputmode="numeric" value="'+b.coffeeNum+'" data-bind="coffeeNum" data-num style="width:84px;display:inline-block;font-family:var(--serif);font-size:20px;padding:6px 8px"> — preparación</h2>'+
-  '<div class="card">'+
-    '<label class="f">Grano</label>'+beanField(b)+bestCard(b)+
-    '<label class="f">Equipo usado (toca para marcar)</label>'+gearChips(b)+
-    '<div class="row"><div class="grow"><label class="f">Método</label><input type="text" value="'+esc(b.method)+'" data-bind="method"></div>'+
-    '<div style="width:120px"><label class="f">Ajuste molienda</label><input type="text" inputmode="decimal" value="'+esc(b.grindSetting)+'" data-bind="grindSetting"></div></div>'+
-    '<div class="grindhint" id="grindhint">'+grindHint(b)+'</div>'+
-    '<div class="row"><div class="grow"><label class="f">Agua (perfil)</label><input type="text" value="'+esc(b.waterProfile)+'" data-bind="waterProfile"></div>'+
-    '<div style="width:100px"><label class="f">Temp °C</label><input type="text" inputmode="decimal" value="'+esc(b.temp)+'" data-bind="temp" placeholder="opc."></div></div>'+
-    '<div class="row"><div class="grow"><label class="f">Dosis g</label><input id="inpDose" type="number" inputmode="decimal" step="0.1" value="'+b.dose+'" data-bind="dose" data-num></div>'+
-    '<div class="grow"><label class="f">Ratio 1:</label><input id="inpRatio" type="number" inputmode="decimal" step="0.1" value="'+b.ratio+'" data-bind="ratio" data-num></div>'+
-    '<div class="grow"><label class="f">Agua g</label><input id="inpWater" type="number" inputmode="decimal" step="1" value="'+b.water+'" data-bind="water" data-num></div></div>'+
-    '<div class="muted">Dosis, ratio y agua están enlazados: cambia cualquiera y se recalculan.</div>'+
+  const be=bean(b.beanId), ri=planName(b), src=ui.src&&brew(ui.src), opts=sources(b.beanId, b.id), sig=ui.src&&brew(ui.src)?tinySet(brew(ui.src)):'', n=beanBrews(b.beanId).filter(x=>x.id!==b.id).length;
+  const last=S.brews.filter(x=>x.kind!=='externa'&&x.status==='scored').slice(-1)[0];
+  const gn=b.gearIds.filter(id=>!isGrinder(gear(id))).map(id=>{ const g=gear(id); if(!g) return ''; const nw=last&&!last.gearIds.includes(id); return nw?'<b style="color:var(--warn)">'+esc(g.name)+'</b>':esc(g.name); }).filter(Boolean);
+  const wnew=last&&last.waterProfile!==b.waterProfile, mnew=last&&last.method!==b.method;
+  const warn=x=>'<b style="color:var(--warn)">'+x+'</b>';
+  const setSum=[mnew?warn(esc(b.method)):esc(b.method)].concat(gn, [wnew?warn(esc(b.waterProfile)):esc(b.waterProfile)]).filter(Boolean).join(' · ');
+  /* La de partida puede estar representada por otra con los mismos ajustes. */
+  const on=o=>opts.some(x=>x.b.id===ui.src)? o.b.id===ui.src : !!sig && tinySet(o.b)===sig;
+  const gh=grindHint(b);
+  return bar(brewTitle(b), 'leave')+
+  '<button class="beanhd" data-act="beanPickOpen">'+fotoTag('bean',be,56,72)+'<span class="grow" style="min-width:0"><span class="nm">'+(be?esc(be.name):'Elige el café')+'</span>'+
+    (be?'<span class="meta">'+freshOne(be)+cupsTag(be,b.dose)+'</span>':'')+'</span><span class="lnk" style="display:inline-flex;align-items:center">Cambiar</span></button>'+(ui.beanPick?beanSheet(b):'')+
+  (opts.length>1?'<div class="srcs">'+opts.map(o=>'<button class="src'+(on(o)?' on':'')+'" data-act="srcPick" data-id="'+o.b.id+'" aria-pressed="'+on(o)+'"><b>'+o.t+'</b>'+
+      esc(tinySet(o.b))+'</button>').join('')+'</div>':'')+
+  '<div class="srcnote"><span class="grow">'+(src?(src.beanId===b.beanId&&hasRating(src)&&src.id===(bestBrew(b.beanId,b.id)||{b:{}}).b.id?'Tu mejor receta, '+src.rating+'/10':src.beanId===b.beanId?'Como la última vez':'Como la última de todas')+' · '+fdate(src.date):'')+'</span>'+
+    (src&&diverged(src)?'<button class="lnk" data-act="useBrew" data-id="'+src.id+'" data-done="1">Usar lo que hice</button>':'')+
+    (n?'<button class="lnk" data-act="recipesOpen" data-id="'+b.beanId+'">Comparar '+(n===1?'la 1':'las '+n)+' ›</button>':'')+'</div>'+
+  '<div class="dial">'+
+    '<div class="dialrow"><div class="k">Molienda<div class="sub" id="grindhint">'+gh+'</div></div>'+
+      '<button class="btn" data-act="step" data-k="grindSetting" data-d="-1" aria-label="Un clic más fino">−</button>'+
+      '<input type="text" inputmode="decimal" value="'+esc(b.grindSetting)+'" data-bind="grindSetting" aria-label="Ajuste de molienda">'+
+      '<button class="btn" data-act="step" data-k="grindSetting" data-d="1" aria-label="Un clic más grueso">＋</button></div>'+
+    '<div class="dialrow"><div class="k">Dosis<div class="sub">gramos</div></div>'+
+      '<button class="btn" data-act="step" data-k="dose" data-d="-1" aria-label="Un gramo menos">−</button>'+
+      '<input id="inpDose" type="number" inputmode="decimal" step="0.1" value="'+b.dose+'" data-bind="dose" data-num aria-label="Dosis en gramos">'+
+      '<button class="btn" data-act="step" data-k="dose" data-d="1" aria-label="Un gramo más">＋</button></div>'+
+    '<div class="dial3"><label>Ratio 1:<input id="inpRatio" type="number" inputmode="decimal" step="0.1" value="'+b.ratio+'" data-bind="ratio" data-num></label>'+
+      '<label>Agua g<input id="inpWater" type="number" inputmode="decimal" step="1" value="'+b.water+'" data-bind="water" data-num></label>'+
+      '<label>Temp °C<input type="text" inputmode="decimal" value="'+esc(b.temp)+'" data-bind="temp" placeholder="–"></label></div></div>'+
+  '<div class="sec"><h2>'+(ri>=0?esc(RECIPES[ri].name):'Plan de vertidas')+'</h2><button class="lnk" data-act="fold" data-k="plan">'+(ui.fold.plan?'Cerrar':'Cambiar')+'</button></div>'+
+  (ui.fold.plan? '<div class="card" style="margin-top:0"><div class="row"><select id="recipeSel" class="grow" aria-label="Receta">'+
+      (ri<0?'<option value="-1" selected>Plan propio</option>':'')+RECIPES.map((r,i)=>'<option value="'+i+'"'+(i===ri?' selected':'')+'>'+esc(r.name)+'</option>').join('')+'</select><button class="btn" data-act="applyRecipe">Aplicar</button></div>'+
+      '<div class="muted" id="recipeDesc" style="margin:6px 0 10px">'+esc(ri<0?PLAN_PROPIO:RECIPES[ri].tip)+'</div>'+
+      '<div class="planrow muted" style="margin-bottom:2px;font-size:12px"><span>Paso</span><span>Hasta g</span><span>Empieza</span><span>Termina</span><span></span></div>'+
+      '<div id="planrows">'+planRows(b)+'</div><button class="btn ghost" data-act="addStep">＋ paso</button>'+
+      '<div class="muted">Los pesos son la lectura acumulada de la báscula. Si cambias la dosis o el agua, se ajustan solos.</div>'+guia()+'</div>'
+    : '<div id="planbox">'+planView(b)+'</div>')+
+  '<div class="folds">'+
+    fold('gear','Equipo y agua', setSum, ()=>gearChips(b)+
+      '<div class="row"><div class="grow"><label class="f">Método</label><input type="text" value="'+esc(b.method)+'" data-bind="method"></div>'+
+      '<div class="grow"><label class="f">Agua (perfil)</label><input type="text" value="'+esc(b.waterProfile)+'" data-bind="waterProfile"></div></div>'+
+      '<div style="width:120px"><label class="f">Café número</label><input type="number" inputmode="numeric" value="'+b.coffeeNum+'" data-bind="coffeeNum" data-num></div>')+
+    fold('pred','Predicción', b.prediction?esc(b.prediction):'Opcional. Se bloquea al arrancar.', ()=>
+      '<textarea data-bind="prediction" placeholder="¿Qué esperas que este cambio haga en la taza?">'+esc(b.prediction)+'</textarea>')+
   '</div>'+
-  '<h3>Plan de vertidas</h3><div class="card">'+
-    '<div class="row"><select id="recipeSel" class="grow">'+recOpts+'</select>'+
-    '<button class="btn" data-act="applyRecipe">Aplicar</button></div>'+
-    '<div class="muted" id="recipeDesc" style="margin:6px 0 10px">'+esc(RECIPES[0].tip)+'</div>'+
-    '<div class="planrow" style="margin-bottom:2px"><span class="muted" style="font-size:11px">PASO</span><span class="muted" style="font-size:11px">HASTA g</span><span class="muted" style="font-size:11px">VIERTE</span><span class="muted" style="font-size:11px">TERMINA</span><span></span></div>'+
-    planRows(b)+
-    '<button class="btn ghost" data-act="addStep">＋ paso</button>'+
-    '<div class="muted">Pesos = lectura acumulada de la báscula («vierte hasta 150 g»). «Vierte»/«termina» definen la ventana; lo que queda hasta el paso siguiente es espera. Si cambias dosis o agua, vuelve a aplicar la receta.</div>'+
-    guia()+
-  '</div>'+
-  '<h3>Predicción — escríbela antes de preparar</h3><div class="card">'+
-    '<textarea data-bind="prediction" placeholder="¿Qué esperas que este cambio haga en la taza? Se bloquea al arrancar el temporizador.">'+esc(b.prediction)+'</textarea>'+
-    '<div class="muted">Sin predicción no hay experimento; solo pesca.</div></div>'+
-  '<div class="row" style="margin-top:14px"><button class="btn danger" data-act="abort">Descartar</button>'+
-  '<button class="btn primary grow" data-act="toLive" style="min-height:56px">Empezar →</button></div>';
+  '<div style="text-align:center;margin-top:8px"><button class="btn ghost danger" data-act="abort">Descartar</button></div>'+
+  foot('<button class="btn primary grow" data-act="toLive">Todo listo</button>');
 }
 
 function vSetupExt(b){
-  const beanOpts='<option value="">(no está en mis granos)</option>'+S.beans.filter(be=>!be.finished||be.id===b.beanId)
+  const beanOpts='<option value="">(no está en mis cafés)</option>'+S.beans.filter(be=>!be.finished||be.id===b.beanId)
     .map(be=>'<option value="'+be.id+'" '+(b.beanId===be.id?'selected':'')+'>'+esc(be.name)+'</option>').join('');
-  return '<h2>Cata externa</h2>'+
+  return bar('Cata fuera de casa','leave')+
   '<div class="card">'+
     '<label class="f">¿Dónde / de quién?</label><input type="text" value="'+esc(b.lugar)+'" data-bind="lugar" placeholder="Cafetería X · drip bag de María · casa de…">'+
     '<label class="f">Fecha</label><input type="date" value="'+esc(b.date)+'" data-bind="date">'+
     '<label class="f">Café (lo que sepas)</label><input type="text" value="'+esc(b.cafeTexto)+'" data-bind="cafeTexto" placeholder="Origen, variedad, proceso, tueste…">'+
-    '<label class="f">O elige de mis granos</label><select data-bind="beanId">'+beanOpts+'</select>'+
+    '<label class="f">O elige de mis cafés</label><select data-bind="beanId">'+beanOpts+'</select>'+
     '<label class="f">Método (si se sabe)</label><input type="text" value="'+esc(b.method)+'" data-bind="method" placeholder="espresso, V60, drip bag…">'+
     '<label class="f">Contexto</label><textarea data-bind="notes" rows="2" placeholder="Quién lo preparó, cómo, estado del paladar…">'+esc(b.notes)+'</textarea>'+
   '</div>'+
-  '<div class="row" style="margin-top:14px"><button class="btn danger" data-act="abort">Descartar</button>'+
-  '<button class="btn primary grow" data-act="extToTaste" style="min-height:56px">Ir a cata →</button></div>';
+  '<div style="text-align:center"><button class="btn ghost danger" data-act="abort">Descartar</button></div>'+
+  foot('<button class="btn primary grow" data-act="extToTaste">Ir a la cata</button>');
 }
 
 function doneIdx(b){ return b.events.filter(e=>e.actualT!=null).length; }
@@ -1189,117 +1492,97 @@ function closeBrew(){
   b.blind = scoredOf(b.beanId).filter(x=>x.id!==b.id).length>0 || !!(bean(b.beanId)||{}).bagNotes;
   save(); return b;
 }
-function planOverview(b){
-  let rows='';
-  b.events.forEach((e,i)=>{
-    rows+='<li><span class="t">'+fmt(e.startT)+(e.endT!=null?'–'+fmt(e.endT):'')+'</span>'+
-      '<span class="grow">'+esc(e.label)+'</span>'+
-      (e.targetW!=null?'<span class="muted" style="white-space:nowrap">hasta '+e.targetW+' g</span>':'')+'</li>';
-    const nx=b.events[i+1];
-    if(nx&&nx.startT!=null&&e.endT!=null){
-      const gap=nx.startT-e.endT;
-      if(gap>=5) rows+='<li><span class="t"></span><span class="grow muted">⏸ espera '+gap+' s — deja drenar</span></li>';
-      else if(e.targetW!=null&&nx.targetW!=null) rows+='<li><span class="t"></span><span class="grow muted">▾ sin pausa — sigue vertiendo, solo cambia el ritmo</span></li>';
-    }
-  });
-  return '<div class="nextcard" style="margin-top:14px"><span class="lbl">Receta completa — repásala antes de arrancar</span>'+
-    '<ul class="steps" style="margin-top:4px">'+rows+'</ul></div>';
+/* «Listo»: el mismo temporizador, parado. Dice qué va a pasar y qué hay que
+   tener preparado. El reloj solo arranca con el botón grande. */
+function vReady(b){
+  const cur=b.events[0], nx=b.events[1], wd=cur&&cur.targetW!=null, gh=grindHint(b), be=bean(b.beanId);
+  const it=[['Café',b.dose?coma(b.dose)+' g':''],['Molienda',b.grindSetting],['Agua',b.water?coma(b.water)+' g':''],['Temp',b.temp?b.temp+' °C':'']].filter(x=>x[1]!==''&&x[1]!=null);
+  return '<div class="live"><div class="livetop"><button class="icbtn" data-act="toSetup" style="justify-content:flex-start">'+ICO.back+'Receta</button>'+
+    '<div id="clock">0:00</div><span style="width:84px"></span></div>'+
+    '<div class="readyhd"><b>'+esc(be?be.name:brewTitle(b))+'</b><div class="kit">'+it.map(x=>'<span>'+x[0]+'<b>'+esc(x[1])+'</b></span>').join('')+'</div>'+
+      (gh?'<div class="sub">Molinillo: '+gh+'</div>':'')+'</div>'+
+    '<div class="phase" id="nextcard" data-ph="ready"><div class="lbl">'+(wd?'Primero, vierte hasta':'Primero')+'</div>'+
+      (cur?'<div class="big'+(wd?'':' word')+'">'+(wd?cur.targetW+'<small>g</small>':esc(cur.label))+'</div>'+(wd?'<div class="what">'+esc(cur.label)+(cur.endT!=null?', hasta '+fmt(cur.endT):'')+'</div>':''):'<div class="big word">Sin pasos en el plan</div>')+'</div>'+
+    '<div class="after">'+(nx?'<span>Después, a '+fmt(nx.startT)+(nx.targetW==null?': '+esc(nx.label):'')+'</span>'+(nx.targetW!=null?'<b>'+nx.targetW+' g</b>':''):'')+'</div>'+
+    '<button class="tapbtn start" data-act="startT"><span>Arrancar<small>toca y empieza a verter</small></span></button></div>';
 }
+/* El temporizador llena la pantalla: una fase por color, un número enorme (el
+   peso al que hay que llegar) y un botón abajo. */
 function vLive(b){
-  const i=doneIdx(b), cur=b.events[i], started=!!b.startedAt;
-  let h='<div id="clock">0:00.0</div>';
-  h+='<div class="nextcard" id="nextcard">'+(cur?
-      '<span class="lbl" id="phlbl">'+(started?'':'Primer paso')+'</span><div class="what">'+esc(cur.label)+
-      (cur.targetW!=null?' → '+cur.targetW+' g':'')+'</div><div class="row"><span class="small">'+winTxt(cur)+'</span>'+
-      '<span class="grow"></span><span class="cd" id="cd"></span></div>'
-      :'<span class="lbl">Pasos completados</span><div class="what">Esperando drawdown…</div>')+'</div>';
-  if(!started){
-    h+='<button class="tapbtn" data-act="startT" style="margin-top:14px">ARRANCAR TEMPORIZADOR</button>'+
-       planOverview(b);
-  } else if(cur){
-    h+='<button class="tapbtn" data-act="tap" style="margin-top:14px">'+(cur.targetW!=null?'YA VERTÍ':'HECHO')+' — '+esc(cur.label).toUpperCase()+' ✓</button>'+
-       '<div class="muted" style="text-align:center;margin-top:6px">Toca al <b>terminar</b> '+(cur.targetW!=null?'la vertida':'el paso')+', no al empezar. Si el lecho drena antes, vierte antes — el toque marca el final real.</div>';
-  } else {
-    h+='<button class="tapbtn" data-act="dd" style="margin-top:14px">DRAWDOWN TERMINADO</button>';
-  }
-  if(started) h+='<div class="row" style="justify-content:center;margin-top:8px">'+
-    '<button class="btn ghost" data-act="mark">＋ marcar evento no planeado</button></div>';
-  const done=b.events.filter(e=>e.actualT!=null);
-  if(done.length){
-    h+='<ul class="steps">'+done.map((e,j)=>{
-      const ref=(e.endT!=null?e.endT:e.startT);
-      const dev=(ref!=null)?(' <span class="dev">('+(e.actualT-ref>=0?'+':'')+Math.round(e.actualT-ref)+'s)</span>'):'';
-      return '<li><span class="tick">✓</span><span class="t">'+fmt(e.actualT)+'</span>'+
-        '<span class="grow">'+esc(e.label)+dev+'</span>'+
-        (e.targetW!=null?'<span class="stepper"><button data-act="wd" data-j="'+j+'" data-d="-1">−1</button>'+
-        '<button data-act="wd" data-j="'+j+'" data-d="-0.1">−.1</button>'+
-        '<span class="val">'+(e.actualW!=null?e.actualW.toFixed(1):'–')+'g</span>'+
-        '<button data-act="wd" data-j="'+j+'" data-d="0.1">+.1</button>'+
-        '<button data-act="wd" data-j="'+j+'" data-d="1">+1</button></span>':'')+'</li>';
-    }).join('')+'</ul>';
-    h+='<div class="muted" style="text-align:center;margin-top:4px">Ajusta los pesos a la lectura real de la báscula mientras esperas.</div>';
-  }
-  h+='<div class="row" style="margin-top:18px;justify-content:center"><button class="btn ghost danger" data-act="endEarly">terminar antes</button></div>';
-  return h;
+  if(!b.startedAt) return vReady(b);
+  const i=doneIdx(b), cur=b.events[i], nx=b.events[i+1], done=b.events.filter(e=>e.actualT!=null);
+  let j=-1; done.forEach((e,k)=>{ if(e.targetW!=null) j=k; });
+  let h='<div class="live"><div class="livetop">'+
+    (done.length? '<button class="icbtn" data-act="undoTap" style="justify-content:flex-start">'+ICO.undo+'Deshacer</button>'
+                : '<button class="icbtn" data-act="leave" aria-label="Salir al inicio" style="justify-content:flex-start">'+ICO.back+'</button>')+
+    '<div id="clock">0:00</div>'+
+    '<button class="icbtn" data-act="'+(done.length?'endEarly':'unstart')+'" style="justify-content:flex-end;color:var(--ink2)">'+(done.length?'Terminar':'Reiniciar')+'</button></div>';
+  const wd=cur&&cur.targetW!=null;
+  h+='<div class="phase" id="nextcard" data-ph="'+(cur?'wait':'dd')+'"><div class="lbl" id="phlbl">'+(cur?'Primer paso':'Drenando')+'</div>'+
+    (cur? '<div class="big'+(wd?'':' word')+'">'+(wd?'<span class="upto">hasta </span>'+cur.targetW+'<small>g</small>':esc(cur.label))+'</div>'+(wd?'<div class="what">'+esc(cur.label)+'</div>':'')
+        : '<div class="big word">Toca cuando caiga la última gota</div>')+
+    '<div class="cd" id="cd"></div><div class="bar2" id="phbar"></div></div>';
+  h+='<div class="after">'+(nx?'<span>Después, a '+fmt(nx.startT)+(nx.targetW==null?': '+esc(nx.label):'')+'</span>'+(nx.targetW!=null?'<b>'+nx.targetW+' g</b>':'')
+      : '<span>'+(cur?'Es el último paso':'Total vertido')+'</span>'+(!cur&&j>=0?'<b>'+coma(done[j].actualW)+' g</b>':''))+'</div>';
+  if(j>=0) h+='<div class="adj"><button class="btn" data-act="wd" data-j="'+j+'" data-d="-1">−1</button><button class="btn" data-act="wd" data-j="'+j+'" data-d="-0.1">−,1</button>'+
+      '<label class="mid"><input type="number" inputmode="decimal" step="0.1" value="'+(done[j].actualW!=null?done[j].actualW:'')+'" data-bind="events.'+b.events.indexOf(done[j])+'.actualW" data-num aria-label="Peso real en la báscula">'+
+      'real, vertida '+done.slice(0,j+1).filter(e=>e.targetW!=null).length+'</label>'+
+      '<button class="btn" data-act="wd" data-j="'+j+'" data-d="0.1">+,1</button><button class="btn" data-act="wd" data-j="'+j+'" data-d="1">+1</button></div>';
+  h+= cur? '<button class="tapbtn" data-act="tap"><span>'+(wd?'Ya vertí':'Hecho')+' ✓<small>toca al terminar'+(wd?' de verter':'')+'</small></span></button>'
+    : '<button class="tapbtn" data-act="dd"><span>Terminó de drenar ✓</span></button>';
+  h+='<div class="row" style="justify-content:center;gap:0;margin-top:4px"><button class="btn ghost" data-act="mark" style="font-size:14px;padding:8px 12px">＋ algo no planeado</button>'+
+    (done.length?'<button class="btn ghost" data-act="leave" style="font-size:14px;padding:8px 12px;color:var(--ink2)">Salir sin parar</button>':'')+'</div>';
+  return h+'</div>';
 }
 
-function vWeights(b){
-  let h='<h2>'+brewTitle(b)+' — revisa los números</h2><div class="card"><table class="pt"><tr><th>Paso</th><th>Plan</th><th>Real</th></tr>';
-  b.events.forEach((e,j)=>{
-    h+='<tr><td>'+esc(e.label)+'</td><td class="muted">'+winTxt(e)+'</td>'+
-    '<td><input type="text" value="'+(e.actualT!=null?fmt(e.actualT):'')+'" data-bindtime="events.'+j+'.actualT" style="width:66px;padding:8px"></td>'+
-    '<td><input type="number" inputmode="decimal" step="0.1" value="'+(e.actualW!=null?e.actualW:'')+'" data-bind="events.'+j+'.actualW" data-num style="width:76px;padding:8px"></td></tr>';
-  });
-  h+='</table>'+
-  '<div class="row" style="margin-top:10px"><div class="grow"><label class="f">Fin de drawdown</label>'+
-  '<input type="text" value="'+(b.drawdownT!=null?fmt(b.drawdownT):'')+'" data-bindtime="drawdownT" placeholder="m:ss"></div>'+
-  '<div class="grow"><label class="f">Dosis real g</label><input type="number" inputmode="decimal" step="0.1" value="'+b.dose+'" data-bind="dose" data-num></div></div></div>'+
-  '<button class="btn primary block" data-act="toTaste" style="min-height:56px">Todo bien — a catar →</button>'+
-  '<button class="btn block" data-act="toQuick" style="margin-top:8px">Hoy no cato — guardar y listo</button>';
-  return h;
+/* --- cierre: los números, la nota y un comentario, en una pantalla ---
+   Lo normal es guardar y ya; la cata completa es el otro botón. */
+function vClose(b){
+  const be=bean(b.beanId), own=b.kind!=='externa', w=(b.events||[]).filter(e=>e.actualW!=null).map(e=>coma(e.actualW));
+  return bar(brewTitle(b), 'leave')+
+    '<div class="sub" style="text-align:center;margin:-8px 0 12px">'+esc(be?be.name:(b.cafeTexto||'—'))+'</div>'+
+    (own?'<div class="card"><div class="row"><div class="grow"><div class="numsline">'+(w.length?w.join(' · ')+' g':'sin pesos')+'</div>'+
+        '<div class="sub">fin a '+fmt(b.drawdownT)+' · dosis '+b.dose+' g</div></div>'+
+        '<button class="lnk" data-act="fold" data-k="nums">'+(ui.fold.nums?'Cerrar':'Corregir')+'</button></div>'+
+        (ui.fold.nums?numsTable(b)+'<div class="row" style="margin-top:10px"><div class="grow"><label class="f">Fin de drawdown</label>'+
+          '<input type="text" value="'+(b.drawdownT!=null?fmt(b.drawdownT):'')+'" data-bindtime="drawdownT" placeholder="m:ss"></div>'+
+          '<div class="grow"><label class="f">Dosis real g</label><input type="number" inputmode="decimal" step="0.1" value="'+b.dose+'" data-bind="dose" data-num></div></div>':'')+'</div>':'')+
+    '<div class="sec"><h2>¿Qué tal la taza?</h2></div><div class="card ratebig" style="margin-top:0">'+starsHtml(b)+
+      '<div class="muted" style="margin-top:8px">De 0 a 10. Si aún no la has probado, guarda ya: te la pido luego en Inicio.</div></div>'+
+    '<div class="sec"><h2>Comentario</h2></div><textarea class="auto note" data-bind="notes" rows="3" placeholder="Una línea basta, o nada.">'+esc(b.notes)+'</textarea>'+
+    '<div class="muted" style="margin-top:14px"><b>Catar</b> es la cata completa a ciegas: tus palabras y la araña. También puedes hacerla más tarde.</div>'+
+    foot('<button class="btn" data-act="'+(b.status==='live'?'toTaste':'toTasteFull')+'">Catar</button><button class="btn primary grow" data-act="saveQuick">Guardar</button>');
+}
+/* Vertidas: plan y realidad, editables. */
+function numsTable(b){
+  return '<table class="pt" style="margin-top:8px"><tr><th>Paso</th><th>Tiempo</th><th>Peso g</th></tr>'+(b.events||[]).map((e,j)=>
+    '<tr><td>'+esc(e.label)+'<div class="muted">'+winTxt(e)+'</div></td>'+
+    '<td><input type="text" value="'+(e.actualT!=null?fmt(e.actualT):'')+'" data-bindtime="events.'+j+'.actualT" style="width:66px;padding:8px" aria-label="Tiempo real"></td>'+
+    '<td><input type="number" inputmode="decimal" step="0.1" value="'+(e.actualW!=null?e.actualW:'')+'" data-bind="events.'+j+'.actualW" data-num style="width:76px;padding:8px" aria-label="Peso real"></td></tr>').join('')+'</table>';
 }
 
 function vTaste(b){
   const prev=scoredOf(b.beanId).filter(x=>x.id!==b.id);
   const be=bean(b.beanId);
   b.scores=b.scores||{}; b.desc=Object.assign(descDefaults(), b.desc||{}); b.wheel=b.wheel||[];
-  let h='<h2>'+brewTitle(b)+' — cátalo</h2>';
   const hiders=[];
-  if(prev.length) hiders.push(prev.length+' radar'+(prev.length>1?'es':'')+' previo'+(prev.length>1?'s':'')+' de este grano');
+  if(prev.length) hiders.push(prev.length+' araña'+(prev.length>1?'s':'')+' de este café');
   if(be && be.bagNotes) hiders.push('las notas de la bolsa');
-  if(hiders.length) h+='<div class="blind">🙈 Cata a ciegas — '+hiders.join(' y ')+' quedan ocultos hasta guardar. Primero tu lectura.</div>';
-  h+='<div class="row" style="justify-content:center;margin-top:6px">'+
-     '<button class="btn ghost" data-act="quick">¿Sin tiempo? Guardar sin cata →</button></div>';
-  h+='<h3>Tus palabras primero — en orden</h3><div class="card">';
+  let h=bar('Cata de '+(b.kind==='externa'?esc(b.lugar||'fuera'):brewTitle(b)), 'leave')+
+    '<div class="sub" style="text-align:center;margin:-8px 0 12px">'+esc(be?be.name:(b.cafeTexto||''))+'</div>';
+  if(hiders.length) h+='<div class="blind">A ciegas: '+hiders.join(' y ')+' siguen tapadas hasta que guardes.</div>';
+  h+='<div class="sec"><h2>1. Tus palabras</h2><span class="muted">en este orden</span></div><div class="card" style="margin-top:0;padding-top:4px">';
   DESCS.forEach(d=>{
-    h+='<label class="f">'+d[1]+'</label><textarea data-bind="desc.'+d[0]+'" rows="2" placeholder="'+esc(d[3])+'">'+esc(b.desc[d[0]])+'</textarea>';
+    h+='<label class="f">'+d[1].replace(/^\d · /,'')+'<textarea class="auto" data-bind="desc.'+d[0]+'" rows="1" style="display:block;margin-top:4px" placeholder="'+esc(d[3])+'">'+esc(b.desc[d[0]])+'</textarea></label>';
   });
-  h+='<div class="muted">Un paso cada vez: en seco, a la vista, en nariz, en boca. Escribe antes de puntuar.</div></div>';
-  h+='<h3>Araña — pon los números</h3>'+
-     '<div class="card"><div id="radarwrap">'+radarSvg([{values:b.scores, color:'var(--cur)'}],{id:'radarIn'})+'</div>'+
-     '<div class="muted" style="text-align:center">Toca un eje a la altura del anillo · pasos de 0,1 · centro = 0</div>'+
+  h+='</div><div class="sec"><h2>2. La araña</h2><span class="muted">toca cada eje</span></div>'+
+     '<div class="card" style="margin-top:0"><div id="radarwrap">'+radarSvg([{values:b.scores, color:'var(--cur)'}],{id:'radarIn'})+'</div>'+
      '<div class="vals" id="valchips">'+valChips(b.scores)+'</div></div>';
-  h+='<h3>Vocabulario estándar (opcional, después de tus palabras)</h3>'+
-     '<div class="card" id="wheelcard">'+wheelChips(b)+'</div>';
-  h+='<h3>Valoración</h3><div class="card">'+starsHtml(b)+
-     '<div class="muted" style="margin-top:6px">¿Qué tal la taza, en conjunto, de 0 a 10? Un toque. Sirve para encontrar luego la mejor receta de este grano.</div></div>';
-  h+='<h3>Notas</h3><div class="card"><textarea data-bind="notes" rows="3" placeholder="Lo demás — fallos de proceso, estado del paladar, hipótesis…">'+esc(b.notes)+'</textarea></div>';
-  h+='<button class="btn primary block" data-act="saveScores" style="min-height:56px">Guardar cata'+(hiders.length?' y revelar':'')+' →</button>';
-  return h;
-}
-function vQuick(b){
-  const be=bean(b.beanId);
-  let h='<h2>'+brewTitle(b)+' — guardar sin cata</h2>'+
-    '<div class="small">'+esc(be?be.name:(b.cafeTexto||'—'))+' · '+esc(b.date)+'</div>';
-  h+='<h3>Valoración</h3><div class="card">'+starsHtml(b)+
-     '<div class="muted" style="margin-top:6px">¿Qué tal la taza, en conjunto, de 0 a 10? Un toque. Sirve para encontrar luego la mejor receta de este grano.</div></div>';
-  h+='<h3>Un comentario y ya</h3><div class="card">'+
-     '<textarea data-bind="notes" rows="4" placeholder="¿Qué tal salió? Una línea basta. Déjalo vacío si no hay nada que decir.">'+esc(b.notes)+'</textarea>'+
-     '<div class="muted">Se guardan los números de la preparación. Sin araña y sin descriptores.</div></div>';
-  h+='<button class="btn primary block" data-act="saveQuick" style="min-height:56px;margin-top:14px">Guardar y listo</button>';
-  h+='<button class="btn block" data-act="toTasteFull" style="margin-top:8px">Mejor sí la cato →</button>';
-  h+='<div class="muted" style="text-align:center;margin-top:8px">También puedes catarla más tarde desde el historial.</div>';
-  return h;
+  h+='<div class="sec"><h2>3. Vocabulario</h2><span class="muted">opcional</span></div>'+
+     '<div class="card" id="wheelcard" style="margin-top:0">'+wheelChips(b)+'</div>';
+  h+='<div class="sec"><h2>4. La nota</h2><span class="muted">de 0 a 10</span></div><div class="card ratebig" style="margin-top:0">'+starsHtml(b)+'</div>';
+  h+='<div class="sec"><h2>Comentario</h2></div><textarea class="auto note" data-bind="notes" rows="3" placeholder="Fallos de proceso, estado del paladar, hipótesis…">'+esc(b.notes)+'</textarea>';
+  return h+foot('<button class="btn" data-act="quick">Sin cata</button><button class="btn primary grow" data-act="saveScores">Guardar'+(hiders.length?' y destapar':' la cata')+'</button>');
 }
 function valChips(sc){
   return AXES.map(ax=>{ const v=sc[ax[0]];
@@ -1330,11 +1613,24 @@ function vDetail(b, fresh){
   const prev=scoredOf(b.beanId).filter(x=>x.id!==b.id && S.brews.indexOf(x)<S.brews.indexOf(b)).slice(-2);
   const series=[{values:b.scores||{}, color:'var(--cur)', name:brewTitle(b)}];
   prev.slice().reverse().forEach((p,k)=>series.push({values:p.scores||{}, color:k===0?'var(--prev1)':'var(--prev2)', name:brewTitle(p)}));
-  let h='<h2>'+brewTitle(b)+(fresh?' — guardado ✓':'')+'</h2>'+
-   '<div class="small">'+esc(be?be.name:(b.cafeTexto||''))+(be&&be.roaster?' · '+esc(be.roaster):'')+' · '+esc(b.date)+
-   (be&&be.roastDate?' · '+dpr(be.roastDate,b.date)+' d post-tueste':'')+'</div>';
-  if(b.status==='scored') h+='<div style="margin-top:6px">'+starsHtml(b)+'</div>';
-  if(b.status==='scored'){
+  let h=bar(edP?'Editar '+brewTitle(b):brewTitle(b)+(fresh?' · guardado ✓':''), fresh?'home':edP?'saveDetail':'backHist',
+      !fresh&&!edP&&b.status==='scored'?'<button class="icbtn" data-act="editDetail">Editar</button>':'');
+  const hd=fotoTag('bean',be,52,66)+'<span class="grow" style="min-width:0"><span class="nm">'+esc(be?be.name:(b.cafeTexto||brewTitle(b)))+'</span>'+
+      '<span class="sub" style="display:block">'+fdate(b.date)+(be&&be.roastDate?' · '+dpr(be.roastDate,b.date)+' días de tueste':'')+(b.status==='scored'&&!isQuick(b)?' · catado':'')+'</span></span>';
+  h+= be&&!fresh&&!edP? '<button class="beanhd" data-act="beanOpen" data-id="'+be.id+'" style="padding-bottom:8px">'+hd+'<span class="chev">›</span></button>' : '<div class="beanhd" style="padding-bottom:8px">'+hd+'</div>';
+  if(b.status==='scored') h+='<div class="ratebig">'+starsHtml(b)+'</div>';
+  const hide=!fresh && b.status==='scored' && blindNow(b.beanId);
+  if(hide) h+='<div style="margin-top:12px">'+blindMsg()+'</div>';
+  if(b.status==='scored' && b.notes && !ed && !hide) h+='<p style="font-size:17px;margin:14px 2px">'+esc(b.notes)+'</p>';
+  if(b.status==='scored' && b.kind!=='externa' && !edP){
+    const best=bestBrew(b.beanId), x=best&&best.by==='rating'&&best.b.id!==b.id&&!sameSettings(best.b,b)?best.b:null;
+    h+='<div class="card"><div class="set" style="font-weight:600">'+settingsHtml(b)+'</div><div class="sub">'+(b.water?coma(b.water)+' g de agua · ':'')+'fin a '+fmt(b.drawdownT)+'</div>'+execHtml(b)+
+      (best&&best.b.id===b.id&&best.by==='rating'?'<div class="sub" style="margin-top:6px"><b style="color:var(--accent-t)">Es tu mejor taza de este café.</b></div>':'')+
+      (x?'<div class="sub reciperow" style="margin:8px 0 0;padding:8px 10px"><span class="set">Tu mejor ('+x.rating+'/10, '+fdate(x.date)+'): '+settingsHtml(x,b)+'</span></div>':'')+
+      (fresh?'':'<div class="row" style="margin-top:12px"><button class="btn primary grow" data-act="useBrew" data-id="'+b.id+'">Repetir esta receta</button></div>'+
+        (diverged(b)?'<button class="lnk" data-act="useBrew" data-id="'+b.id+'" data-done="1">Repetir lo que hice (pesos y tiempos reales) ›</button>':''))+'</div>';
+  }
+  if(b.status==='scored' && !hide){
     if(hasScores(b)){
       h+='<div class="card">'+radarSvg(series)+'<div class="legend">'+
         series.map(s=>'<span><span class="sw" style="background:'+s.color+'"></span>'+esc(s.name)+'</span>').join('')+'</div>';
@@ -1346,17 +1642,12 @@ function vDetail(b, fresh){
           return '<div class="d">'+ax[1]+'<b>'+(d==null?'–':(d>0?'+':'')+d.toFixed(1).replace('.',','))+'</b></div>'; }).join('')+'</div>';
       }
       h+='</div>';
-    } else if(isQuick(b)){
-      h+='<div class="card small">Preparación rápida — guardada sin araña ni descriptores.</div>';
     }
     if(b.prediction){ h+='<h3>Predicción</h3><div class="card"><div class="small"><b>Antes de preparar:</b> '+esc(b.prediction)+'</div>';
       if(ed) h+='<label class="f" style="margin-top:8px">¿Se cumplió?</label><textarea data-bind="predictionReview" rows="2" placeholder="Evalúa tu predicción…">'+esc(b.predictionReview||'')+'</textarea>';
       else if(b.predictionReview) h+='<div class="small" style="margin-top:6px"><b>Resultado:</b> '+esc(b.predictionReview)+'</div>';
       h+='</div>'; }
-    if(b.notes||ed){ h+='<h3>Notas</h3><div class="card">';
-      if(ed) h+='<textarea data-bind="notes" rows="2">'+esc(b.notes||'')+'</textarea>';
-      else h+='<div class="small">'+esc(b.notes)+'</div>';
-      h+='</div>'; }
+    if(ed) h+='<h3>Comentario</h3><textarea class="auto note" data-bind="notes" rows="2">'+esc(b.notes||'')+'</textarea>';
     if(be && be.bagNotes) h+='<h3>La bolsa dice</h3><div class="card small">'+esc(be.bagNotes)+'</div>';
     if(ed && !isQuick(b)){
       h+='<h3>Descriptores</h3><div class="card">';
@@ -1370,8 +1661,7 @@ function vDetail(b, fresh){
       if(dd) h+='<h3>Descriptores</h3><div class="card">'+dd+
         ((b.wheel||[]).length?'<div class="small" style="margin-top:6px"><b>Rueda:</b> '+b.wheel.join(', ')+'</div>':'')+'</div>';
     }
-    if(!ed && b.kind==='externa' && b.notes && !b.prediction) h+='<h3>Contexto</h3><div class="card small">'+esc(b.notes)+'</div>';
-  } else {
+  } else if(!hide){
     h+='<div class="card small">Aún sin catar.</div><button class="btn primary block" data-act="resume" data-id="'+b.id+'">Continuar</button>';
   }
   if(b.kind!=='externa' && edP){
@@ -1397,11 +1687,7 @@ function vDetail(b, fresh){
       '<div class="muted">Dosis, ratio y agua siguen enlazados. Si cambias la dosis, cambia el café que queda en la bolsa.</div>'+
     '</div>';
     h+='<h3>Registro de vertidas</h3><div class="card">'+
-      '<table class="pt"><tr><th>Paso</th><th>Plan</th><th>t real</th><th>g real</th></tr>'+
-      (b.events||[]).map((e,j)=>'<tr><td>'+esc(e.label)+'</td><td class="muted">'+winTxt(e)+'</td>'+
-        '<td><input type="text" value="'+(e.actualT!=null?fmt(e.actualT):'')+'" data-bindtime="events.'+j+'.actualT" style="width:66px;padding:8px"></td>'+
-        '<td><input type="number" inputmode="decimal" step="0.1" value="'+(e.actualW!=null?e.actualW:'')+'" data-bind="events.'+j+'.actualW" data-num style="width:76px;padding:8px"></td></tr>').join('')+
-      '</table>'+
+      numsTable(b)+
       '<div class="row" style="margin-top:10px"><div class="grow"><label class="f">Fin de drawdown</label>'+
         '<input type="text" value="'+(b.drawdownT!=null?fmt(b.drawdownT):'')+'" data-bindtime="drawdownT" placeholder="m:ss"></div>'+
       '<div class="grow"></div></div>'+
@@ -1415,39 +1701,34 @@ function vDetail(b, fresh){
         '<input type="date" value="'+esc(b.date)+'" data-bind="date"></div></div>'+
       '<label class="f">Café (lo que sepas)</label>'+
         '<input type="text" value="'+esc(b.cafeTexto)+'" data-bind="cafeTexto">'+
-      '<label class="f">O elige de mis granos</label>'+beanField(b)+
+      '<label class="f">O elige de mis cafés</label>'+beanField(b)+
       '<label class="f">Método (si se sabe)</label>'+
         '<input type="text" value="'+esc(b.method)+'" data-bind="method">'+
     '</div>';
   } else if(b.kind!=='externa'){
     const gearNames=(b.gearIds||[]).map(id=>{const g=gear(id); return g?g.name:null;}).filter(Boolean);
-    h+='<h3>Registro de preparación</h3><div class="card"><table class="pt"><tr><th>Paso</th><th>Plan</th><th>Real</th></tr>'+
+    h+='<div class="folds">'+fold('log','Vertidas y equipo', esc([b.waterProfile].concat(gearNames).filter(Boolean).join(' · ')), ()=>
+      '<table class="pt"><tr><th>Paso</th><th>Plan</th><th>Real</th></tr>'+
       (b.events||[]).map(e=>'<tr><td>'+esc(e.label)+'</td><td class="muted">'+winTxt(e)+'</td>'+
-        '<td>'+(e.actualW!=null?e.actualW.toFixed(1)+' g':'')+' @ '+fmt(e.actualT)+'</td></tr>').join('')+
-      '</table><div class="small" style="margin-top:8px">'+esc(b.method)+' · molienda '+esc(b.grindSetting)+
-      ' · '+b.dose+' g : '+b.water+' g (1:'+(b.dose>0?(b.water/b.dose).toFixed(2):'–')+')'+
-      (brewCost(b)?' · '+brewCost(b)+' de café':'')+' · drawdown '+fmt(b.drawdownT)+
-      (b.temp?' · '+esc(b.temp)+' °C':'')+'<br>'+esc(b.waterProfile)+
-      (gearNames.length?'<br><b>Equipo:</b> '+esc(gearNames.join(', ')):'')+'</div></div>';
+        '<td>'+(e.actualW!=null?coma(e.actualW)+' g':'')+' @ '+fmt(e.actualT)+'</td></tr>').join('')+
+      '</table><div class="sub" style="margin-top:8px">'+b.dose+' g : '+coma(b.water)+' g (1:'+(b.dose>0?(b.water/b.dose).toFixed(2).replace('.',','):'–')+')'+
+      ' · drawdown '+fmt(b.drawdownT)+(brewCost(b)?' · '+brewCost(b)+' de café':'')+'</div>')+'</div>';
   } else if(b.method || b.cafeTexto){
     h+='<div class="card small"><b>Método:</b> '+esc(b.method||'¿?')+(b.cafeTexto?' · <b>Café:</b> '+esc(b.cafeTexto):'')+'</div>';
   }
   if(b.status==='scored'){
-    if(isQuick(b) && !ui.editDetail)
-      h+='<button class="btn block" data-act="tasteNow" data-id="'+b.id+'" style="margin-top:12px">Catarla ahora</button>';
-    if(!fresh && !ui.editDetail) h+='<button class="btn block" data-act="editDetail" style="margin-top:12px">Editar esta preparación</button>';
-    if(ui.editDetail) h+='<button class="btn primary block" data-act="saveDetail" style="margin-top:12px">Listo</button>';
-    if(!fresh){
-      h+='<div class="row" style="margin-top:12px"><button class="btn primary grow" data-act="copyMd" data-id="'+b.id+'">📋 Copiar para Claude</button>'+
+    if(!edP && isQuick(b))
+      h+='<button class="btn block" data-act="tasteNow" data-id="'+b.id+'" style="margin-top:14px">Catarla ahora</button>';
+    if(!fresh && !edP){
+      h+='<div class="row" style="margin-top:8px"><button class="btn grow" data-act="copyMd" data-id="'+b.id+'">Copiar para Claude</button>'+
          (navigator.share?'<button class="btn" data-act="shareMd" data-id="'+b.id+'">Compartir</button>':'')+'</div>'+
          '<div class="muted" style="text-align:center;margin-top:6px" id="copymsg"></div>';
     }
     if(fresh) h+=syncCard();
   }
-  h+='<div class="row" style="margin-top:14px">'+
-     (fresh?'<button class="btn primary grow" data-act="home">Listo</button>'
-           :'<button class="btn grow" data-act="backHist">← Historial</button>'+
-            '<button class="btn danger" data-act="delBrew" data-id="'+b.id+'">Borrar</button>')+'</div>';
+  if(fresh) h+=foot('<button class="btn primary grow" data-act="home">Listo</button>');
+  else if(edP) h+=foot('<button class="btn primary grow" data-act="saveDetail">Listo</button>');
+  if(!fresh && !edP) h+='<div style="text-align:center;margin-top:6px"><button class="btn ghost danger" data-act="delBrew" data-id="'+b.id+'">Borrar</button></div>';
   return h;
 }
 
@@ -1456,14 +1737,14 @@ function syncCard(){
   const sc=loadSync();
   if(ui.syncing) return '<p class="footer-note">Enviando a la nube…</p>';
   if(!sc.token && sc.gistId) return '<div class="card" style="margin-top:14px;border-color:var(--warn)"><div class="small">'+
-    '<b>Guardado en el teléfono.</b> La nube necesita un token nuevo — ponlo en <b>Historial</b>.</div></div>';
+    '<b>Guardado en el teléfono.</b> La nube necesita un token nuevo — ponlo en <b>Ajustes</b>.</div></div>';
   if(!sc.token) return '<div class="card" style="margin-top:14px"><div class="small">'+
-    'Sin nube — los datos viven solo en este teléfono. Conéctala en <b>Historial</b>.</div>'+
+    'Sin nube — los datos viven solo en este teléfono. Conéctala en <b>Ajustes</b>.</div>'+
     '<button class="btn block" data-act="copyAll" style="margin-top:8px">Copiar datos (JSON)</button></div>';
   if(ui.syncErr) return '<div class="card" style="margin-top:14px;border-color:var(--warn)">'+
     '<div class="small"><b>Guardado en el teléfono.</b> La nube falló: '+esc(ui.syncErr)+'</div>'+
     '<button class="btn primary block" data-act="syncPush" style="margin-top:8px">Reintentar envío</button>'+
-    '<div class="muted" style="margin-top:6px">También puedes reintentar más tarde desde Historial.</div></div>';
+    '<div class="muted" style="margin-top:6px">También puedes reintentar más tarde desde Ajustes.</div></div>';
   return '<p class="footer-note">Sincronizado con la nube ✓ · '+fmtDate(sc.lastPush)+'</p>';
 }
 
@@ -1474,29 +1755,12 @@ function wbar(be){
     '<div class="small"'+(low?' style="color:var(--crit)"':'')+'>quedan ~'+Math.max(0,rem)+' g de '+be.bagWeight+' g'+
     (low?(rem<=0?' — vacía':' — casi vacía'):'')+'</div>';
 }
-function beanLine(be){
-  const n=S.brews.filter(x=>x.beanId===be.id).length, perG=beanPerG(be);
-  const meta=[be.roaster, be.producer, be.origin, be.altitude?be.altitude+' msnm':''].filter(Boolean).join(' · ');
-  const sub=[[be.variety,be.process].filter(Boolean).join(' · ')];
-  if(be.roastDate) sub.push('tostado '+be.roastDate);
-  sub.push(n===1?'1 preparación':n+' preparaciones');
-  if(perG!=null) sub.push(money(perG*100,be.currency)+'/100 g');
-  return '<div class="beanline">'+fotoTag('bean',be,48,64)+'<div class="grow"><b>'+esc(be.name)+'</b>'+
-    (meta?'<div class="small">'+esc(meta)+'</div>':'')+
-    '<div class="small">'+esc(sub.filter(Boolean).join(' · '))+'</div>'+
-    (be.finished?'':'<div class="picktags">'+freshTags(be)+'</div>')+
-    (be.finished?'':wbar(be))+
-    (be.notes?'<div class="muted">'+esc(be.notes)+'</div>':'')+'</div>'+
-    '<div style="display:flex;flex-direction:column;gap:6px"><button class="btn" data-act="beanEdit" data-id="'+be.id+'">Editar</button>'+
-    (n?'<button class="btn" data-act="recipesOpen" data-id="'+be.id+'">Recetas</button>':'')+'</div></div>';
-}
-function vBeans(){
-  if(ui.beanEdit!==null){
+function vBeanForm(){
     const be=ui.beanEdit;
     const curOpts=['BOB','USD','EUR'].map(c=>'<option value="'+c+'" '+(be.currency===c?'selected':'')+'>'+CURS[c]+'</option>').join('');
     const chans=S.beans.map(b=>b.channel).filter((v,i,a)=>v&&a.indexOf(v)===i);
     const perG=beanPerG(be), used=be.id?beanUsed(be.id):0, est=beanRemain(be);
-    return '<h2>'+(be.id?'Editar grano':'Nuevo grano')+'</h2><div class="card">'+fotoEdit('bean',be)+'</div><div class="card">'+
+    return bar(be.id?'Editar café':'Café nuevo','beanCancel')+'<div class="card">'+fotoEdit('bean',be)+'</div><div class="card">'+
     '<label class="f">Nombre *</label><input type="text" value="'+esc(be.name)+'" data-bbind="name" placeholder="Typica Caturra Anaeróbico">'+
     '<label class="f">Tostador</label><input type="text" value="'+esc(be.roaster)+'" data-bbind="roaster" placeholder="4 Llamas">'+
     '<label class="f">Productor / finca</label><input type="text" value="'+esc(be.producer)+'" data-bbind="producer" placeholder="Finca Waliki · Andrés Torrico">'+
@@ -1533,21 +1797,28 @@ function vBeans(){
     '<h3>Notas</h3><div class="card">'+
     '<label class="f">Notas de la bolsa (se ocultan mientras catas)</label><textarea data-bbind="bagNotes" rows="2">'+esc(be.bagNotes)+'</textarea>'+
     '<label class="f">Notas libres (historia, cómo evoluciona…)</label><textarea data-bbind="notes" rows="3">'+esc(be.notes)+'</textarea>'+
-    '</div><div class="row" style="margin-top:12px"><button class="btn" data-act="beanCancel">Cancelar</button>'+
-    (be.id?'<button class="btn danger" data-act="beanDel" data-id="'+be.id+'">Borrar</button>':'')+
-    '<button class="btn primary grow" data-act="beanSave">Guardar grano</button></div>';
-  }
-  let h='<h2>Granos</h2><button class="btn primary block" data-act="beanNew">＋ Añadir grano</button>';
-  if(!S.beans.length) h+='<div class="card small">Registra cada bolsa una vez — la fecha de tueste te da los días post-tueste automáticamente, y las notas de la bolsa quedan ocultas hasta después de catar.</div>';
-  else {
-    const act=S.beans.filter(b=>!b.finished).slice().reverse();
-    const fin=S.beans.filter(b=>b.finished).slice().reverse();
-    if(act.length) h+='<div class="card" style="padding:4px 14px">'+act.map(beanLine).join('')+'</div>';
-    else h+='<div class="card small">Todas tus bolsas están marcadas como terminadas.</div>';
-    if(fin.length) h+='<details class="guia" style="margin-top:14px"><summary>Bolsas terminadas ('+fin.length+')</summary>'+
-      '<div class="card" style="padding:4px 14px;margin-top:8px">'+fin.map(beanLine).join('')+'</div></details>';
-    h+=rankHtml();
-  }
+    '</div>'+(be.id?'<div style="text-align:center;margin-top:12px"><button class="btn ghost danger" data-act="beanDel" data-id="'+be.id+'">Borrar</button></div>':'')+
+    foot('<button class="btn" data-act="beanCancel">Cancelar</button><button class="btn primary grow" data-act="beanSave">Guardar</button>');
+}
+function beanRow(be){
+  const what=[be.producer||be.roaster, be.variety].filter(Boolean).join(' · ');
+  return '<button class="li" data-act="beanOpen" data-id="'+be.id+'">'+fotoTag('bean',be,52,66)+'<span class="grow"><span class="nm">'+nameHtml(be.name)+'</span>'+
+    (what?'<span class="sub" style="display:block">'+esc(what)+'</span>':'')+
+    (be.finished?'':'<span class="meta">'+freshOne(be)+cupsTag(be)+'</span>')+'</span>'+avgTag(be.id)+'<span class="chev">›</span></button>';
+}
+function vBeans(){
+  let h=bar('Cafés', null, '<button class="icbtn" data-act="beanNew">＋ Añadir</button>');
+  if(!S.beans.length) return h+'<div class="card small">Registra cada bolsa una vez. La fecha de tueste te da los días de reposo, y las notas de la bolsa quedan tapadas hasta después de catar.</div>'+
+    '<button class="btn primary block" data-act="beanNew">＋ Añadir café</button>';
+  h+='<div class="seg"><button data-act="setUi" data-k="cafes" data-v="bolsas" class="'+(ui.cafes==='bolsas'?'on':'')+'">Bolsas</button>'+
+     '<button data-act="setUi" data-k="cafes" data-v="ranking" class="'+(ui.cafes==='ranking'?'on':'')+'">Ranking</button></div>';
+  if(ui.cafes==='ranking') return h+vRank();
+  const act=S.beans.filter(b=>!b.finished), fin=S.beans.filter(b=>b.finished).slice().reverse();
+  const open=act.filter(b=>openDate(b.id)).sort((a,b)=>lastUse(a.id)<lastUse(b.id)?1:-1), sealed=act.filter(b=>!openDate(b.id)).reverse();
+  if(!act.length) h+='<div class="card small">Todas tus bolsas están terminadas.</div>';
+  if(sealed.length) h+='<div class="sec"><h2>Por abrir</h2><span class="muted">'+sealed.length+'</span></div><div class="list">'+sealed.map(beanRow).join('')+'</div>';
+  if(open.length) h=h+'<div class="sec"><h2>Abiertas</h2><span class="muted">'+open.length+'</span></div><div class="list">'+open.map(beanRow).join('')+'</div>';
+  if(fin.length) h+='<div class="folds" style="margin-top:20px">'+fold('fin','Terminadas ('+fin.length+')','',()=>'<div class="list">'+fin.map(beanRow).join('')+'</div>')+'</div>';
   return h;
 }
 
@@ -1555,32 +1826,24 @@ function vEquip(){
   if(ui.equipEdit!==null){
     const g=ui.equipEdit;
     const typeOpts=EQUIP_TYPES.map(t=>'<option value="'+t+'">').join('');
-    return '<h2>'+(g.id?'Editar equipo':'Nuevo equipo')+'</h2><div class="card">'+fotoEdit('equip',g)+'</div><div class="card">'+
+    return bar(g.id?'Editar equipo':'Equipo nuevo','equipCancel')+'<div class="card">'+fotoEdit('equip',g)+'</div><div class="card">'+
     '<label class="f">Tipo</label><input type="text" list="eqtypes" value="'+esc(g.type)+'" data-ebind="type" placeholder="Molinillo, Dripper, Filtros… o lo que sea">'+
     '<datalist id="eqtypes">'+typeOpts+'</datalist>'+
     '<label class="f">Nombre *</label><input type="text" value="'+esc(g.name)+'" data-ebind="name" placeholder="Comandante C40 MK4 · V60 02 plástico · Filtros Hario blancos…">'+
     (isGrinder(g)? '<label class="f">Posición actual (clics desde cero)</label><input type="text" inputmode="decimal" value="'+esc(g.pos)+'" data-ebind="pos" placeholder="p. ej. 26">'+
        '<div class="muted">Se actualiza sola al arrancar una preparación con este molinillo. Cámbiala aquí si lo mueves sin preparar (limpieza, recalibrado…).</div>' : '')+
     '<label class="f">Notas (compra, calibración, rangos que usas…)</label><textarea data-ebind="notes" rows="3">'+esc(g.notes)+'</textarea>'+
-    '</div><div class="row" style="margin-top:12px"><button class="btn" data-act="equipCancel">Cancelar</button>'+
-    (g.id?'<button class="btn danger" data-act="equipDel" data-id="'+g.id+'">Borrar</button>':'')+
-    '<button class="btn primary grow" data-act="equipSave">Guardar</button></div>';
+    '</div>'+(g.id?'<div style="text-align:center;margin-top:12px"><button class="btn ghost danger" data-act="equipDel" data-id="'+g.id+'">Borrar</button></div>':'')+
+    foot('<button class="btn" data-act="equipCancel">Cancelar</button><button class="btn primary grow" data-act="equipSave">Guardar</button>');
   }
-  let h='<h2>Equipo</h2><button class="btn primary block" data-act="equipNew">＋ Añadir equipo</button>';
-  if(!S.equip.length) h+='<div class="card small">Registra molinillo, dripper, filtros, prensa, hervidor, báscula… y cualquier cosa custom. En cada preparación marcas qué usaste.</div>';
-  else {
-    const byType={};
-    S.equip.forEach(g=>{ (byType[g.type||'Otro']=byType[g.type||'Otro']||[]).push(g); });
-    for(const t in byType){
-      h+='<h3>'+esc(t)+'</h3><div class="card" style="padding:4px 14px">'+byType[t].map(g=>{
-        const n=S.brews.filter(x=>(x.gearIds||[]).includes(g.id)).length;
-        return '<div class="beanline">'+(fotoOf('equip',g)?fotoTag('equip',g,48,48):'')+'<div class="grow"><b>'+esc(g.name)+'</b>'+
-        '<div class="small">'+(isGrinder(g)&&g.pos?'ahora en '+esc(g.pos)+' · ':'')+n+' preparación'+(n===1?'':'es')+(g.notes?' · '+esc(g.notes):'')+'</div></div>'+
-        '<button class="btn" data-act="equipEdit" data-id="'+g.id+'">Editar</button></div>';
-      }).join('')+'</div>';
-    }
-  }
-  return h;
+  let h=bar('Ajustes')+'<div class="sec" style="margin-top:4px"><h2>Equipo</h2><button class="lnk" data-act="equipNew">＋ Añadir</button></div>';
+  if(!S.equip.length) h+='<div class="card small">Registra molinillo, dripper, filtros, hervidor… En cada preparación marcas qué usaste.</div>';
+  else h+='<div class="list">'+gearGroups().map(gr=>gr.items.map(g=>{
+      const n=S.brews.filter(x=>(x.gearIds||[]).includes(g.id)).length;
+      return '<button class="li" data-act="equipEdit" data-id="'+g.id+'">'+(fotoOf('equip',g)?fotoTag('equip',g,44,44):'')+'<span class="grow"><span class="nm">'+esc(g.name)+'</span>'+
+        '<span class="sub" style="display:block">'+esc(gr.label)+' · '+(isGrinder(g)&&g.pos?'ahora en '+esc(g.pos)+' · ':'')+n+(n===1?' preparación':' preparaciones')+(g.notes?' · '+esc(g.notes):'')+'</span></span><span class="chev">›</span></button>';
+    }).join('')).join('')+'</div>';
+  return h+vSyncSection();
 }
 
 function mesTxt(m){
@@ -1598,23 +1861,25 @@ function histMatch(b,q){
 }
 function histRow(b){
   const be=bean(b.beanId);
-  return '<div class="card row" data-act="hist" data-id="'+b.id+'"><div class="grow">'+
-    '<span class="num">'+brewTitle(b)+'</span> <span class="pill '+(isQuick(b)?'':'scored')+'">'+estado(b)+'</span> '+starsRo(b)+
-    '<div class="small">'+esc(be?be.name:(b.cafeTexto||''))+' · '+esc(b.date)+
-    (b.grindSetting?' · molienda '+esc(b.grindSetting):'')+'</div></div><span class="muted">›</span></div>';
+  return '<button class="li" data-act="hist" data-id="'+b.id+'"><span class="grow"><span class="nm">'+nameHtml(be?be.name:(b.cafeTexto||brewTitle(b)))+'</span>'+
+    '<span class="sub" style="display:block">'+fdate(b.date)+' · '+(b.kind==='externa'?'fuera, '+esc(b.lugar||'¿?'):brewTitle(b))+(b.grindSetting?' · molienda '+esc(b.grindSetting):'')+
+      (b.status!=='scored'?' · <b style="color:var(--warn)">'+estado(b)+'</b>':hasScores(b)?' · araña':'')+'</span></span>'+
+    (starsRo(b)||'<span class="muted">sin nota</span>')+'<span class="chev">›</span></button>';
 }
 function histList(){
   const q=(ui.histQ||'').trim();
-  const all=S.brews.slice().reverse().filter(b=>histMatch(b,q));
+  const f=ui.histF, okF=b=>f==='sin'?b.status==='scored'&&!hasRating(b):f==='cata'?hasScores(b):f==='ext'?b.kind==='externa':true;
+  const all=S.brews.slice().reverse().filter(b=>okF(b) && histMatch(b,q));
   if(!all.length) return '<div class="card small">'+
-    (q? 'Nada coincide con «'+esc(q)+'».' : 'Aún no hay registros.')+'</div>';
+    (q? 'Nada coincide con «'+esc(q)+'».' : f!=='todo'? 'No hay ninguna.' : 'Aún no hay registros.')+'</div>';
   const n=Math.min(ui.histN||HIST_PAGE, all.length);
   let h='', mes=null;
   all.slice(0,n).forEach(b=>{
     const m=(b.date||'').slice(0,7);
-    if(m!==mes){ mes=m; h+='<div class="histmes">'+esc(mesTxt(m))+'</div>'; }
+    if(m!==mes){ h+=(mes===null?'':'</div>')+'<div class="histmes">'+esc(mesTxt(m))+'</div><div class="list">'; mes=m; }
     h+=histRow(b);
   });
+  h+='</div>';
   if(n<all.length) h+='<button class="btn block" data-act="histMore" style="margin-top:10px">'+
     'Ver '+Math.min(HIST_PAGE,all.length-n)+' más — quedan '+(all.length-n)+'</button>';
   else if(all.length>HIST_PAGE) h+='<div class="muted" style="text-align:center;margin-top:10px">'+
@@ -1622,16 +1887,16 @@ function histList(){
   return h;
 }
 function vHistory(){
-  let h='<h2>Historial</h2>';
-  if(S.brews.length>8) h+='<input type="search" id="histQ" placeholder="Buscar grano, método, notas, 2026-08…" value="'+esc(ui.histQ||'')+'">';
-  h+='<div id="histlist" style="margin-top:10px">'+histList()+'</div>';
-  h+=vSyncSection();
-  return h;
+  let h=bar('Historial');
+  if(S.brews.length>8) h+='<input type="search" id="histQ" placeholder="Café, nota, sabor, 2026-08…" aria-label="Buscar en el historial" value="'+esc(ui.histQ||'')+'">'+
+    '<div class="seg" style="margin-top:10px">'+[['todo','Todo'],['sin','Sin nota'],['cata','Con araña'],['ext','Fuera']].map(x=>
+      '<button data-act="setUi" data-k="histF" data-v="'+x[0]+'" class="'+(ui.histF===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>';
+  return h+'<div id="histlist">'+histList()+'</div>';
 }
 
 function vSyncSection(){
   const sc=loadSync();
-  let h='<h3 style="margin-top:24px">Sincronización y copia de seguridad</h3>';
+  let h='<div class="sec"><h2>Nube y copia de seguridad</h2></div>';
   if(sc.gistId && !sc.token){
     /* El token caducó o GitHub lo rechazó: la app lo borró pero recuerda el Gist. */
     h+='<div class="card" style="border-color:var(--warn)">'+
@@ -1755,37 +2020,77 @@ function phaseInfo(b, el){
 function tickDom(){
   const b=brew(ui.brewId); if(!b||ui.view!=='live') return;
   const el=elapsed(b), c=document.getElementById('clock');
-  if(c) c.textContent=fmtd(b.startedAt?el:0);
+  if(c) c.textContent=fmt(b.startedAt?Math.floor(el):0);
   if(!b.startedAt) return;
   const ph=phaseInfo(b, el), nc=document.getElementById('nextcard'), cd=document.getElementById('cd');
   if(ph.i!==RT.curIdx){ RT.curIdx=ph.i; RT.c5=false;
     RT.c0 = ph.cur? (ph.cur.startT===0 || ph.cur.startT==null) : true; }
-  const pl=document.getElementById('phlbl');
+  const pl=document.getElementById('phlbl'), pb=document.getElementById('phbar');
+  const put=(ph2,t,c2,k)=>{ if(nc) nc.dataset.ph=ph2; if(pl) pl.textContent=t; if(cd) cd.textContent=c2; if(pb) pb.style.width=(Math.max(0,Math.min(1,k||0))*100).toFixed(1)+'%'; };
+  const cur=ph.cur, pr=b.events[ph.i-1], pour=cur&&cur.targetW!=null;
   if(ph.mode==='wait'){
-    if(pl) pl.textContent='Espera — no viertas todavía';
-    if(cd) cd.textContent='vierte en '+fmt(Math.ceil(ph.rem));
-    if(nc) nc.classList.remove('cue');
+    const from=pr&&pr.actualT!=null?pr.actualT:0;
+    put('wait', pour?'Espera. Viertes en':'Espera. Toca en', fmt(Math.ceil(ph.rem)), (el-from)/Math.max(1,cur.startT-from));
     if(ph.rem<=5 && !RT.c5){ RT.c5=true; cueSoft(); }
   } else if(ph.mode==='pour'){
     if(!RT.c0){ RT.c0=true; cueNow(); }
-    if(pl) pl.textContent='¡Vierte ahora!';
-    if(cd) cd.textContent='termina en '+fmt(Math.ceil(ph.rem));
-    if(nc) nc.classList.add('cue');
+    put('pour', pour?'Vierte hasta':'Ahora', fmt(Math.ceil(ph.rem)), (el-(cur.startT||0))/Math.max(1,cur.endT-(cur.startT||0)));
   } else if(ph.mode==='over'){
     if(!RT.c0){ RT.c0=true; cueNow(); }
-    if(pl) pl.textContent='Termina y toca';
-    if(cd) cd.textContent= ph.late>2? '+'+fmt(ph.late)+' pasado' : '';
-    if(nc) nc.classList.add('cue');
-  } else if(cd){ cd.textContent=''; if(nc) nc.classList.remove('cue'); }
+    if(pour) put('over','Termina y toca', ph.late>2?'+'+fmt(ph.late):'', 1);
+    else put('pour','Ahora','',0);
+  } else {
+    /* drenaje: cuánto lleva desde la última vertida, y lo normal en él */
+    const w=b.events.filter(e=>e.targetW!=null&&e.actualT!=null).slice(-1)[0];
+    if(RT.baseId!==b.id){ RT.baseId=b.id; RT.base=execBase(b); }
+    const d=w?el-w.actualT:null, bd=RT.base&&RT.base.n>=5?RT.base.drain:null;
+    put('dd', bd!=null?'Drenando. Lo tuyo: '+Math.round(bd)+' s':'Drenando', d!=null?Math.floor(d)+' s':'', d!=null&&bd?d/bd:0);
+  }
 }
 function startInt(){ stopInt(); RT.curIdx=-1; RT.int=setInterval(tickDom,100); }
 function stopInt(){ if(RT.int){ clearInterval(RT.int); RT.int=null; } }
 
 /* ---------- acciones ---------- */
+/* Al cambiar de sitio se cierran hojas, pliegues y fichas. */
+function clearUi(){ ui.beanPick=false; ui.recipeFor=null; ui.histId=null; ui.editDetail=false; ui.beanPage=null; ui.fold={}; ui.rateKeep=[]; ui.reveal=false; }
+/* La última sin nota: su fila de números sigue en Inicio tras tocarla, para poder corregir. */
+function homeKeep(){ const l=S.brews.filter(b=>b.status==='scored').slice(-1)[0]; ui.rateKeep=l&&!hasRating(l)?[l.id]:[]; }
 const acts={
-  tab(d){ ui.beanPick=false; ui.recipeFor=null; ui.tab=d.tab; ui.histId=null; ui.beanEdit=null; ui.equipEdit=null;
-    ui.histQ=''; ui.histN=HIST_PAGE; ui.syncErr=''; render(); },
-  home(){ ui.beanPick=false; ui.recipeFor=null; ui.tab='brew'; ui.view=null; ui.brewId=null; ui.editDetail=false; ui.syncErr=''; render(); },
+  tab(d){ clearUi(); if(ui.tab===d.tab) RT.key=null; ui.tab=d.tab; ui.beanEdit=null; ui.equipEdit=null;
+    ui.histQ=''; ui.histN=HIST_PAGE; ui.histF='todo'; ui.syncErr=''; if(d.tab==='brew') homeKeep(); render(); },
+  home(){ clearUi(); ui.tab='brew'; ui.view=null; ui.brewId=null; ui.syncErr=''; homeKeep(); render(); },
+  /* Salir de una preparación sin cerrarla. Si solo se abrió y no se tocó
+     nada, no deja borrador: así mirar una bolsa no cuesta nada. */
+  leave(){ const b=brew(ui.brewId); let msg='';
+    if(b && b.status==='setup'){ if(ui.pristine===b.id){ S.brews=S.brews.filter(x=>x.id!==b.id); save(); } else msg='Queda a medio montar en Inicio'; }
+    RT.back=!msg && !!b && !S.brews.includes(b); acts.home(); if(msg) toast(msg); },
+  fold(d){ ui.fold[d.k]=!ui.fold[d.k]; render(); },
+  reveal(){ ui.reveal=true; render(); },
+  setUi(d){ if(['homeSort','cafes','rankBy','histF'].includes(d.k)){ ui[d.k]=d.v; ui.histN=HIST_PAGE; render(); } },
+  beanOpen(d){ const from=ui.histId?{tab:ui.tab, histId:ui.histId, beanPage:ui.beanPage}:null; clearUi(); ui.tab='beans'; ui.beanPage=d.id; ui.beanFrom=from; ui.rateKeep=beanBrews(d.id).filter(b=>!hasRating(b)).map(b=>b.id); render(); },
+  beanBack(){ const f=ui.beanFrom; clearUi(); ui.beanFrom=null; if(f){ ui.tab=f.tab; ui.histId=f.histId; ui.beanPage=f.beanPage; } RT.back=true; render(); },
+  beanFinish(d,elm){ const be=bean(d.id); if(!be) return; if(!be.finished && !armed(elm)) return;
+    be.finished=!be.finished; save(); render(); toast(be.finished?'Bolsa terminada':'Bolsa abierta de nuevo'); autoPush(); },
+  beanEmpty(d){ const be=bean(d.id); if(!be) return; be.finished=true; save(); render(); toast('Bolsa terminada'); autoPush(); },
+  /* Tocar una bolsa en Inicio: preparación nueva, ya rellena. */
+  brewBean(d){ const src=startSource(d.id); acts.newBrew(); const b=brew(ui.brewId);
+    b.beanId=d.id; if(src) fillFrom(b, src.b); else planMark(b); ui.pristine=b.id; save(); render(); },
+  srcPick(d){ const b=brew(ui.brewId), src=brew(d.id); if(!b||!src) return; const p=ui.pristine; fillFrom(b, src); ui.pristine=p; save(); render(); },
+  step(d){ const b=brew(ui.brewId); if(!b) return; const v=numOrNull(b[d.k]); if(v==null) return;
+    const n=Math.max(0, r1(v+(+d.d))); if(d.k==='dose' && !(n>0)) return;
+    b[d.k]= d.k==='grindSetting'? String(n) : n;
+    if(d.k==='dose' && b.ratio>0){ b.water=r1(b.dose*b.ratio); planScale(b); }
+    ui.pristine=null; save(); render(); },
+  planFit(){ const b=brew(ui.brewId), end=planGap(b); if(!end) return;
+    ui.planBase={id:b.id, dose:+b.dose, water:end, plan:b.plan.map(p=>Object.assign({},p))}; planScale(b); planMark(b); ui.pristine=null; save(); render(); },
+  /* De «listo» al montaje: aún no ha corrido el tiempo, no se pierde nada. */
+  toSetup(){ const b=brew(ui.brewId); if(!b||b.startedAt) return; b.status='setup'; b.events=[]; planMark(b); save(); ui.view='setup'; render(); },
+  /* Deshacer el último toque: con las manos mojadas se toca sin querer. */
+  undoTap(){ const b=brew(ui.brewId), i=doneIdx(b)-1, e=b.events[i]; if(!e) return;
+    if(e.label==='Evento' && e.startT==null) b.events.splice(i,1); else { e.actualT=null; e.actualW=null; } save(); render(); },
+  /* Arranque en falso: vuelve a «listo», con el reloj a cero. */
+  unstart(d,elm){ if(!armed(elm)) return; const b=brew(ui.brewId); stopInt(); b.startedAt=null; save(); render(); },
+
   newBrew(){
     const last=S.brews.filter(x=>x.kind!=='externa').slice(-1)[0];
     const lastBean=last?bean(last.beanId):null;
@@ -1801,7 +2106,7 @@ const acts={
     b.water=Math.round(b.dose*b.ratio);
     if(last&&last.plan&&last.plan.length) b.plan=last.plan.map(p=>({label:p.label,targetW:p.targetW,startT:p.startT,endT:p.endT}));
     else b.plan=RECIPES[0].make(b.dose,b.water);
-    S.brews.push(b); save(); ui.tab='brew'; ui.brewId=b.id; ui.view='setup'; render();
+    S.brews.push(b); save(); clearUi(); ui.tab='brew'; ui.brewId=b.id; ui.view='setup'; ui.src=last?last.id:null; ui.pristine=null; planMark(b); render();
   },
   newExt(){
     const b={ id:uid(), kind:'externa', coffeeNum:null, date:today(), status:'setup',
@@ -1809,17 +2114,17 @@ const acts={
       dose:0, ratio:0, water:0, plan:[], prediction:'', predictionReview:'', events:[], drawdownT:null,
       startedAt:null, endedAt:null, scores:null, desc:null, wheel:[], notes:'', blind:false,
       lugar:'', cafeTexto:'', rating:null };
-    S.brews.push(b); save(); ui.tab='brew'; ui.brewId=b.id; ui.view='setupExt'; render();
+    S.brews.push(b); save(); clearUi(); ui.tab='brew'; ui.brewId=b.id; ui.view='setupExt'; ui.pristine=b.id; render();
   },
   applyRecipe(){ const b=brew(ui.brewId); const sel=document.getElementById('recipeSel');
-    const r=RECIPES[+sel.value]; b.plan=r.make(b.dose,b.water); save(); render();
+    const r=RECIPES[+sel.value]; if(!r){ toast('Elige una receta para cambiar el plan.'); return; } b.plan=r.make(b.dose,b.water); planMark(b); ui.pristine=null; save(); render();
     const s2=document.getElementById('recipeSel'); if(s2) s2.value=sel.value;
     const dsc=document.getElementById('recipeDesc'); if(dsc) dsc.textContent=r.tip; },
-  addStep(){ const b=brew(ui.brewId); b.plan.push({label:'Vertida', targetW:null, startT:null, endT:null}); save(); render(); },
-  delStep(d){ const b=brew(ui.brewId); b.plan.splice(+d.i,1); save(); render(); },
+  addStep(){ const b=brew(ui.brewId); b.plan.push({label:'Vertida', targetW:null, startT:null, endT:null}); planMark(b); ui.pristine=null; save(); render(); },
+  delStep(d){ const b=brew(ui.brewId); b.plan.splice(+d.i,1); planMark(b); ui.pristine=null; save(); render(); },
   gearTog(d){ const b=curBrew(); const k=b.gearIds.indexOf(d.id);
-    if(k>=0) b.gearIds.splice(k,1); else b.gearIds.push(d.id); save(); render(); },
-  resume(d){ const b=brew(d.id); ui.tab='brew'; ui.brewId=b.id;
+    if(k>=0) b.gearIds.splice(k,1); else b.gearIds.push(d.id); ui.pristine=null; save(); render(); },
+  resume(d){ const b=brew(d.id); clearUi(); ui.tab='brew'; ui.brewId=b.id; ui.pristine=null; ui.src=null; if(b.status==='setup') planMark(b);
     ui.view= b.status==='setup'?(b.kind==='externa'?'setupExt':'setup')
            : b.status==='live'?(b.endedAt?'weights':'live')
            : b.status==='brewed'?'taste':'done';
@@ -1830,11 +2135,12 @@ const acts={
   toLive(){ const b=brew(ui.brewId);
     b.plan=b.plan.filter(p=>p.label && p.label.trim());
     b.events=b.plan.map(p=>({label:p.label, targetW:p.targetW, startT:p.startT, endT:p.endT, actualT:null, actualW:null}));
-    b.status='live'; setGrindPos(b); save(); ui.view='live'; render(); },
+    b.status='live'; save(); ui.view='live'; render(); },
   extToTaste(){ const b=brew(ui.brewId); b.status='brewed';
     b.blind = scoredOf(b.beanId).filter(x=>x.id!==b.id).length>0 || !!(bean(b.beanId)||{}).bagNotes;
     save(); ui.view='taste'; render(); },
-  startT(){ const b=brew(ui.brewId); b.startedAt=Date.now();
+  /* La posición del molinillo se fija aquí y no antes: en «listo» aún se dice cuánto girar. */
+  startT(){ const b=brew(ui.brewId); b.startedAt=Date.now(); setGrindPos(b); RT.curIdx=-1;
     try{ RT.ac=RT.ac||new (window.AudioContext||window.webkitAudioContext)(); RT.ac.resume&&RT.ac.resume(); }catch(e){}
     save(); startInt(); wakeOn(); render(); },
   tap(){ const b=brew(ui.brewId); const i=doneIdx(b); const e=b.events[i]; if(!e) return;
@@ -1847,7 +2153,7 @@ const acts={
     e.actualW=Math.max(0, Math.round(((e.actualW||0)+parseFloat(d.d))*10)/10); save(); render(); },
   dd(){ const b=brew(ui.brewId); b.drawdownT=elapsed(b); b.endedAt=Date.now();
     stopInt(); save(); ui.view='weights'; render(); },
-  endEarly(){ const b=brew(ui.brewId); b.endedAt=Date.now(); if(b.startedAt&&b.drawdownT==null) b.drawdownT=elapsed(b);
+  endEarly(d,elm){ if(!armed(elm)) return; const b=brew(ui.brewId); b.endedAt=Date.now(); if(b.startedAt&&b.drawdownT==null) b.drawdownT=elapsed(b);
     stopInt(); save(); ui.view='weights'; render(); },
   toTaste(){ closeBrew(); ui.view='taste'; render(); window.scrollTo(0,0); },
   toQuick(){ closeBrew(); ui.view='quick'; render(); window.scrollTo(0,0); },
@@ -1859,81 +2165,79 @@ const acts={
   saveScores(){ const b=brew(ui.brewId); b.status='scored'; b.quick=false;
     if(b.kind!=='externa') S.nextNum=Math.max(S.nextNum, (+b.coffeeNum||0)+1);
     save(); ui.view='done'; ui.syncErr=''; render(); window.scrollTo(0,0); autoPush(); },
-  saveQuick(){ const b=brew(ui.brewId); b.status='scored'; b.quick=looksQuick(b);
+  /* Guardar y volver a Inicio: no queda nada más que decidir. Si había una
+     predicción, se pasa por «guardado» para poder evaluarla. */
+  saveQuick(){ const b=brew(ui.brewId); if(b.status==='live') closeBrew(); b.status='scored'; b.quick=looksQuick(b);
     if(b.kind!=='externa') S.nextNum=Math.max(S.nextNum, (+b.coffeeNum||0)+1);
-    save(); ui.view='done'; ui.syncErr=''; render(); window.scrollTo(0,0); autoPush(); },
-  tasteNow(d){ const b=brew(d.id); ui.tab='brew'; ui.brewId=b.id; ui.histId=null;
+    save(); if(b.prediction){ ui.fold={}; ui.view='done'; ui.syncErr=''; render(); } else acts.home(); toast(brewTitle(b)+' guardado ✓'); autoPush(); },
+  tasteNow(d){ const b=brew(d.id); clearUi(); ui.tab='brew'; ui.brewId=b.id;
     ui.editDetail=false; ui.view='taste'; render(); window.scrollTo(0,0); },
   copyMd(d){ copyText(mdFor(brew(d.id)), document.getElementById('copymsg')); },
   shareMd(d){ const b=brew(d.id);
     try{ navigator.share({title:brewTitle(b), text:mdFor(b)}); }catch(e){} },
-  hist(d){ ui.tab='history'; ui.histId=d.id; ui.editDetail=false; ui.syncErr=''; render(); window.scrollTo(0,0); },
-  backHist(){ ui.histId=null; ui.editDetail=false; render(); },
+  hist(d){ ui.histId=d.id; ui.recipeFor=null; ui.fold={}; ui.editDetail=false; ui.syncErr=''; render(); },
+  backHist(){ ui.histId=null; ui.fold={}; ui.editDetail=false; RT.back=true; render(); },
   histMore(){ ui.histN=(ui.histN||HIST_PAGE)+HIST_PAGE;
     const el=document.getElementById('histlist'); if(el) el.innerHTML=histList(); else render(); },
   editDetail(){ ui.editDetail=true; render(); window.scrollTo(0,0); },
   saveDetail(){ const b=curBrew(); if(b) fixGrindPos(b); ui.editDetail=false; save(); render(); window.scrollTo(0,0); autoPush(); },
   delBrew(d,elm){ if(!armed(elm)) return;
-    S.brews=S.brews.filter(x=>x.id!==d.id); save(); ui.histId=null; render(); toast('Registro borrado'); },
+    S.brews=S.brews.filter(x=>x.id!==d.id); save(); ui.histId=null; RT.back=true; render(); toast('Registro borrado'); autoPush(); },
   beanNew(){ ui.beanEdit={id:null,name:'',roaster:'',producer:'',origin:'',altitude:'',variety:'',process:'',roastDate:'',
     bagWeight:null,price:null,currency:'BOB',channel:'',buyDate:'',adjustG:0,finished:false,bagNotes:'',notes:''}; render(); },
   beanEdit(d){ ui.beanEdit=JSON.parse(JSON.stringify(bean(d.id))); render(); },
-  beanCancel(){ ui.beanEdit=null; render(); },
-  beanSave(){ const e=ui.beanEdit; if(!e.name||!e.name.trim()){ toast('Ponle un nombre al grano.'); return; }
+  beanCancel(){ ui.beanEdit=null; RT.back=true; render(); },
+  beanSave(){ const e=ui.beanEdit; if(!e.name||!e.name.trim()){ toast('Ponle un nombre al café.'); return; }
     /* el peso real que teclea el usuario se guarda como corrección del estimado */
     if(e._remainInput!=null && e.id && e.bagWeight>0)
       e.adjustG=Math.round((e._remainInput-(e.bagWeight-beanUsed(e.id)))*10)/10;
     delete e._remainInput;
     if(!e.id){ e.id=uid(); fotoCommit('bean',e); S.beans.push(e); }
     else { fotoCommit('bean',e); const i=S.beans.findIndex(b=>b.id===e.id); S.beans[i]=e; }
-    save(); ui.beanEdit=null; render(); },
+    save(); ui.beanEdit=null; RT.back=true; render(); toast('Café guardado ✓'); autoPush(); },
   beanDel(d,elm){ if(!armed(elm)) return;
-    S.beans=S.beans.filter(b=>b.id!==d.id); if(FOTOS[fotoKey('bean',d.id)]) fotoRemove(fotoKey('bean',d.id)); save(); ui.beanEdit=null; render(); toast('Grano borrado'); },
+    S.beans=S.beans.filter(b=>b.id!==d.id); if(FOTOS[fotoKey('bean',d.id)]) fotoRemove(fotoKey('bean',d.id)); save(); ui.beanEdit=null; ui.beanPage=null; render(); toast('Café borrado'); autoPush(); },
   grindAdj(d){ const g=gear(d.id), n=numOrNull(g&&g.pos); if(n==null) return;
-    g.pos=String(Math.round((n+(+d.d))*100)/100); g.posFrom='manual'; save(); render(); },
+    g.pos=String(Math.round((n+(+d.d))*100)/100); g.posFrom='manual'; save(); render(); autoPushSoon(); },
   noop(){},
   /* Nota de 0 a 10: tocar la misma otra vez la quita. Se envía a la nube con un
      poco de retraso, para no enviar una vez por toque al valorar varias. */
-  rate(d){ const b=brew(d.id); if(!b) return; const n=+d.n; b.rating=(b.rating===n)?null:n; save();
-    const y=window.scrollY, sb=document.querySelector('.sheetbody'), sy=sb?sb.scrollTop:0;
-    render(); window.scrollTo(0,y); const sb2=document.querySelector('.sheetbody'); if(sb2) sb2.scrollTop=sy;
+  rate(d){ const b=brew(d.id); if(!b) return; const n=+d.n; b.rating=(b.rating===n)?null:n; ui.pristine=null; save(); render();
     if(b.status==='scored'){ clearTimeout(RT.rateT); RT.rateT=setTimeout(autoPush, 4000); } },
-  recipesOpen(d){ ui.beanPick=false; ui.recipeFor=d.id; render(); },
+  recipesOpen(d){ ui.beanPick=false; ui.recipeFor=d.id; ui.rateKeep=beanBrews(d.id).filter(b=>!hasRating(b)).map(b=>b.id); render(); },
   recipesClose(){ ui.recipeFor=null; render(); },
   recipeDetail(d){ ui.recipeFor=null; acts.hist(d); },
   /* Copia los ajustes de una preparación a la que se está montando. Desde la
      pestaña Granos no hay ninguna en marcha: se crea una nueva. */
   useBrew(d){ const src=brew(d.id); if(!src) return;
-    let b=brew(ui.brewId);
-    if(!(ui.tab==='brew' && ui.view==='setup' && b && b.status==='setup')){ acts.newBrew(); b=brew(ui.brewId); }
-    b.beanId=src.beanId;
-    ['method','grindSetting','dose','ratio','water','temp','waterProfile'].forEach(k=>{ b[k]=src[k]; });
-    b.gearIds=(src.gearIds||[]).filter(id=>gear(id));
-    if(d.done && (src.events||[]).length) b.plan=planAsDone(src);
-    else if(src.plan && src.plan.length) b.plan=src.plan.map(p=>({label:p.label,targetW:p.targetW,startT:p.startT,endT:p.endT}));
-    save(); ui.recipeFor=null; ui.tab='brew'; ui.view='setup'; render(); window.scrollTo(0,0);
+    if(!canUse()) acts.newBrew();
+    const b=brew(ui.brewId); b.beanId=src.beanId; fillFrom(b, src, !!d.done);
+    clearUi(); ui.pristine=null; save(); render(); window.scrollTo(0,0);
     toast((d.done?'Lo que hiciste en ':'Ajustes de ')+brewTitle(src)+(d.done?', copiado':' copiados')); },
   fotoSync(){ toast('Sincronizando fotos…'); fotoSync(true); },
   beanPickOpen(){ ui.beanPick=true; render(); },
   beanPickClose(){ ui.beanPick=false; render(); },
-  beanPick(d){ const b=curBrew(); if(b){ b.beanId=d.id||''; save(); } ui.beanPick=false; render(); },
+  /* Si aún no se tocó nada, cambiar de café trae también sus ajustes. */
+  beanPick(d){ const b=curBrew(); if(b){ b.beanId=d.id||'';
+      if(b.status==='setup' && b.kind!=='externa' && ui.pristine===b.id){ const src=startSource(b.beanId, b.id); if(src) fillFrom(b, src.b); }
+      save(); } ui.beanPick=false; render(); },
   fotoQuitar(d,elm){ const e=d.kind==='bean'?ui.beanEdit:ui.equipEdit; if(!e) return;
     if(e.id){ if(!armed(elm)) return; const k=fotoKey(d.kind,e.id); if(FOTOS[k]) fotoRemove(k); toast('Foto quitada'); }
     else delete e._foto;
     render(); },
   equipNew(){ ui.equipEdit={id:null,type:'',name:'',notes:''}; render(); },
   equipEdit(d){ ui.equipEdit=JSON.parse(JSON.stringify(gear(d.id))); render(); },
-  equipCancel(){ ui.equipEdit=null; render(); },
+  equipCancel(){ ui.equipEdit=null; RT.back=true; render(); },
   equipSave(){ const e=ui.equipEdit; if(!e.name||!e.name.trim()){ toast('Ponle un nombre.'); return; }
     if(!e.type||!e.type.trim()) e.type='Otro';
     if(isGrinder(e)){ const old=e.id?gear(e.id):null; if(e.pos==null) e.pos='';
       e.pos=String(e.pos).trim(); if(!old || String(old.pos||'')!==e.pos) e.posFrom=e.pos?'manual':''; }
     if(!e.id){ e.id=uid(); fotoCommit('equip',e); S.equip.push(e); }
     else { fotoCommit('equip',e); const i=S.equip.findIndex(g=>g.id===e.id); S.equip[i]=e; }
-    save(); ui.equipEdit=null; render(); },
+    save(); ui.equipEdit=null; RT.back=true; render(); autoPush(); },
   equipDel(d,elm){ if(!armed(elm)) return;
     S.equip=S.equip.filter(g=>g.id!==d.id); if(FOTOS[fotoKey('equip',d.id)]) fotoRemove(fotoKey('equip',d.id)); S.brews.forEach(b=>{ b.gearIds=(b.gearIds||[]).filter(x=>x!==d.id); });
-    save(); ui.equipEdit=null; render(); toast('Equipo borrado'); },
+    save(); ui.equipEdit=null; render(); toast('Equipo borrado'); autoPush(); },
   copyAll(){ copyText(JSON.stringify(S)); toast('Datos copiados como JSON — guárdalos en un lugar seguro.'); },
   restore(d,elm){ const t=document.getElementById('restorebox').value.trim(); if(!t){ toast('Pega primero el JSON.'); return; }
     if(!armed(elm)) return;
@@ -1989,6 +2293,7 @@ document.addEventListener('click',ev=>{
   const a=ev.target.closest('[data-act]'); if(!a) return;
   const act=acts[a.dataset.act]; if(act) act(a.dataset, a);
 });
+const grow=t=>{ if(!(window.CSS&&CSS.supports&&CSS.supports('field-sizing','content'))){ t.style.height='auto'; t.style.height=(t.scrollHeight+2)+'px'; } };
 function setPath(obj, path, val){
   const ks=path.split('.'); let o=obj;
   for(let i=0;i<ks.length-1;i++) o=o[ks[i]];
@@ -2005,10 +2310,11 @@ document.addEventListener('input',ev=>{
     if('bnum' in t.dataset){ v=parseFloat(v); if(isNaN(v)) v=null; }
     ui.beanEdit[t.dataset.bbind]=v; return; }
   if(t.dataset.ebind && ui.equipEdit){ ui.equipEdit[t.dataset.ebind]=t.value; return; }
+  if(t.classList.contains('auto')) grow(t);
   if(!t.dataset.bind) return;
   const b=curBrew(); if(!b) return;
   let v=t.value; if('num' in t.dataset){ v=parseFloat(v); if(isNaN(v)) v=null; }
-  setPath(b, t.dataset.bind, v); save();
+  setPath(b, t.dataset.bind, v); ui.pristine=null; save();
   if(t.dataset.bind==='grindSetting'){ const gh=document.getElementById('grindhint'); if(gh) gh.innerHTML=grindHint(b); }
   if(t.dataset.bind==='dose' && b.dose>0 && b.ratio>0){ b.water=r1(b.dose*b.ratio);
     const w=document.getElementById('inpWater'); if(w) w.value=b.water; save(); }
@@ -2016,6 +2322,11 @@ document.addEventListener('input',ev=>{
     const w=document.getElementById('inpWater'); if(w) w.value=b.water; save(); }
   if(t.dataset.bind==='water' && b.dose>0 && b.water>0){ b.ratio=r2(b.water/b.dose);
     const r=document.getElementById('inpRatio'); if(r) r.value=b.ratio; save(); }
+  if(b.status==='setup' && b.plan.length){
+    if(t.dataset.bind.startsWith('plan.')) planMark(b);
+    else if(['dose','ratio','water'].includes(t.dataset.bind)){ planScale(b); save();
+      const pb=document.getElementById('planbox'), pr=document.getElementById('planrows');
+      if(pb) pb.innerHTML=planView(b); if(pr) pr.innerHTML=planRows(b); } }
   if(t.dataset.bind && t.dataset.bind.startsWith('desc.')){
     const wc=document.getElementById('wheelcard'); if(wc) wc.innerHTML=wheelChips(b);
   }
@@ -2032,15 +2343,15 @@ document.addEventListener('change',ev=>{
       render(); }).catch(err=>toast(err.message));
     return; }
   if(t.dataset.bindtime){ const b=curBrew(); if(!b) return;
-    setPath(b, t.dataset.bindtime, parseT(t.value)); save(); return; }
+    setPath(b, t.dataset.bindtime, parseT(t.value)); if(b.status==='setup') planMark(b); save(); return; }
   if(t.id==='recipeSel'){ const dsc=document.getElementById('recipeDesc');
-    if(dsc) dsc.textContent=RECIPES[+t.value].tip; return; }
+    if(dsc) dsc.textContent=RECIPES[+t.value]?RECIPES[+t.value].tip:PLAN_PROPIO; return; }
   if(t.dataset.bbool && ui.beanEdit){ ui.beanEdit[t.dataset.bbool]=t.checked; return; }
   if(t.dataset.bind==='beanId'){ render(); }
 });
 
 /* ---------- service worker ---------- */
-const APP_VERSION='v5.6';
+const APP_VERSION='v6.0';
 let swWaiting=null;
 function updateApp(){
   if(swWaiting){ swWaiting.postMessage({type:'SKIP_WAITING'}); }
