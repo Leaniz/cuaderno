@@ -431,6 +431,17 @@ function autoPush(){
   syncPush(true);
 }
 
+/* La API corta `content` a 1 MB y marca el archivo como `truncated`. El
+   texto entero está en `raw_url`. Esa dirección ya lleva el secreto del Gist
+   y no admite la cabecera Authorization desde el navegador, así que va sin
+   token. */
+async function gistFileText(file){
+  if(!file.truncated && file.content!=null) return file.content;
+  const res=await fetch(file.raw_url, {cache:'no-store'});
+  if(!res.ok) throw new Error('Error '+res.status+' al leer el archivo');
+  return res.text();
+}
+
 async function syncPull(){
   const sc=loadSync();
   if(!sc.token||!sc.gistId){ toast('No hay nube configurada.'); return; }
@@ -438,7 +449,7 @@ async function syncPull(){
     const gist=await ghApi('GET','/gists/'+sc.gistId, sc.token);
     const file=gist.files[GIST_FILE];
     if(!file){ toast('No se encontró el archivo en el Gist.'); return; }
-    const data=JSON.parse(file.content);
+    const data=JSON.parse(await gistFileText(file));
     if(!data.brews||!data.beans){ toast('Datos inválidos en la nube.'); return; }
     S=migrate(data); save();
     sc.lastPull=new Date().toISOString();
