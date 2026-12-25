@@ -373,12 +373,18 @@ function save(){ S.updatedAt=new Date().toISOString(); try{ localStorage.setItem
 const uid=()=>Math.random().toString(36).slice(2,10);
 const bean=id=>S.beans.find(b=>b.id===id);
 const brew=id=>S.brews.find(b=>b.id===id);
+/* La preparación que está en pantalla. En Historial es la que se abrió
+   (`histId`), aunque quede otra a medio cerrar en la pestaña Preparar:
+   `ui.brewId` sigue puesto hasta que se toca «Listo», y antes las
+   ediciones del historial iban a parar a esa otra. */
+const curBrew=()=>brew(ui.tab==='history'? ui.histId : (ui.brewId||ui.histId));
 const gear=id=>S.equip.find(g=>g.id===id);
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const fmt=t=>{ if(t==null||isNaN(t)) return '–'; t=Math.round(t); return Math.floor(t/60)+':'+String(t%60).padStart(2,'0'); };
 const fmtd=t=>{ const m=Math.floor(t/60), s=t-m*60; return m+':'+ (s<10?'0':'') + s.toFixed(1); };
 const parseT=str=>{ const m=/^(\d+):([0-5]?\d)$/.exec((str||'').trim()); return m? (+m[1])*60+(+m[2]) : null; };
-const today=()=>new Date().toISOString().slice(0,10);
+/* Fecha local, no UTC: con toISOString, pasadas las 20:00 en Bolivia salía la fecha de mañana. */
+const today=()=>{ const d=new Date(), p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); };
 const dpr=(roast,d)=>{ if(!roast) return null; return Math.round((new Date(d||today())-new Date(roast))/86400000); };
 const isQuick=b=>b.status==='scored' && !!b.quick;
 /* --- posición del molinillo ---
@@ -1811,7 +1817,7 @@ const acts={
     const dsc=document.getElementById('recipeDesc'); if(dsc) dsc.textContent=r.tip; },
   addStep(){ const b=brew(ui.brewId); b.plan.push({label:'Vertida', targetW:null, startT:null, endT:null}); save(); render(); },
   delStep(d){ const b=brew(ui.brewId); b.plan.splice(+d.i,1); save(); render(); },
-  gearTog(d){ const b=brew(ui.brewId||ui.histId); const k=b.gearIds.indexOf(d.id);
+  gearTog(d){ const b=curBrew(); const k=b.gearIds.indexOf(d.id);
     if(k>=0) b.gearIds.splice(k,1); else b.gearIds.push(d.id); save(); render(); },
   resume(d){ const b=brew(d.id); ui.tab='brew'; ui.brewId=b.id;
     ui.view= b.status==='setup'?(b.kind==='externa'?'setupExt':'setup')
@@ -1847,7 +1853,7 @@ const acts={
   toQuick(){ closeBrew(); ui.view='quick'; render(); window.scrollTo(0,0); },
   quick(){ ui.view='quick'; render(); window.scrollTo(0,0); },
   toTasteFull(){ ui.view='taste'; render(); window.scrollTo(0,0); },
-  wheel(d,elm){ const b=brew(ui.brewId||ui.histId); const t=d.t;
+  wheel(d,elm){ const b=curBrew(); const t=d.t;
     const k=b.wheel.indexOf(t); if(k>=0) b.wheel.splice(k,1); else b.wheel.push(t);
     save(); elm.classList.toggle('on'); },
   saveScores(){ const b=brew(ui.brewId); b.status='scored'; b.quick=false;
@@ -1866,7 +1872,7 @@ const acts={
   histMore(){ ui.histN=(ui.histN||HIST_PAGE)+HIST_PAGE;
     const el=document.getElementById('histlist'); if(el) el.innerHTML=histList(); else render(); },
   editDetail(){ ui.editDetail=true; render(); window.scrollTo(0,0); },
-  saveDetail(){ const b=brew(ui.brewId||ui.histId); if(b) fixGrindPos(b); ui.editDetail=false; save(); render(); window.scrollTo(0,0); autoPush(); },
+  saveDetail(){ const b=curBrew(); if(b) fixGrindPos(b); ui.editDetail=false; save(); render(); window.scrollTo(0,0); autoPush(); },
   delBrew(d,elm){ if(!armed(elm)) return;
     S.brews=S.brews.filter(x=>x.id!==d.id); save(); ui.histId=null; render(); toast('Registro borrado'); },
   beanNew(){ ui.beanEdit={id:null,name:'',roaster:'',producer:'',origin:'',altitude:'',variety:'',process:'',roastDate:'',
@@ -1910,7 +1916,7 @@ const acts={
   fotoSync(){ toast('Sincronizando fotos…'); fotoSync(true); },
   beanPickOpen(){ ui.beanPick=true; render(); },
   beanPickClose(){ ui.beanPick=false; render(); },
-  beanPick(d){ const b=brew(ui.brewId||ui.histId); if(b){ b.beanId=d.id||''; save(); } ui.beanPick=false; render(); },
+  beanPick(d){ const b=curBrew(); if(b){ b.beanId=d.id||''; save(); } ui.beanPick=false; render(); },
   fotoQuitar(d,elm){ const e=d.kind==='bean'?ui.beanEdit:ui.equipEdit; if(!e) return;
     if(e.id){ if(!armed(elm)) return; const k=fotoKey(d.kind,e.id); if(FOTOS[k]) fotoRemove(k); toast('Foto quitada'); }
     else delete e._foto;
@@ -2000,7 +2006,7 @@ document.addEventListener('input',ev=>{
     ui.beanEdit[t.dataset.bbind]=v; return; }
   if(t.dataset.ebind && ui.equipEdit){ ui.equipEdit[t.dataset.ebind]=t.value; return; }
   if(!t.dataset.bind) return;
-  const b=brew(ui.brewId||ui.histId); if(!b) return;
+  const b=curBrew(); if(!b) return;
   let v=t.value; if('num' in t.dataset){ v=parseFloat(v); if(isNaN(v)) v=null; }
   setPath(b, t.dataset.bind, v); save();
   if(t.dataset.bind==='grindSetting'){ const gh=document.getElementById('grindhint'); if(gh) gh.innerHTML=grindHint(b); }
@@ -2025,7 +2031,7 @@ document.addEventListener('change',ev=>{
       else { e._foto=u; e._fotoDel=false; }
       render(); }).catch(err=>toast(err.message));
     return; }
-  if(t.dataset.bindtime){ const b=brew(ui.brewId||ui.histId); if(!b) return;
+  if(t.dataset.bindtime){ const b=curBrew(); if(!b) return;
     setPath(b, t.dataset.bindtime, parseT(t.value)); save(); return; }
   if(t.id==='recipeSel'){ const dsc=document.getElementById('recipeDesc');
     if(dsc) dsc.textContent=RECIPES[+t.value].tip; return; }
@@ -2034,7 +2040,7 @@ document.addEventListener('change',ev=>{
 });
 
 /* ---------- service worker ---------- */
-const APP_VERSION='v5.5';
+const APP_VERSION='v5.6';
 let swWaiting=null;
 function updateApp(){
   if(swWaiting){ swWaiting.postMessage({type:'SKIP_WAITING'}); }
