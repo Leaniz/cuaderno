@@ -32,9 +32,21 @@ Everything lives in `index.html`. No bundler, no node_modules, no build.
 
 **Equipment** (`S.equip[]`): `{id, type, name, notes}`. A grinder (`isGrinder(g)`: the type starts with "molin") also has `pos`, the position it is at now, and `posFrom`, the id of the brew that set it or `'manual'`. The Comandante has no numbers on it, so the home page shows `pos` and the setup view shows how many clicks to turn (`grindHint`). `toLive()` sets `pos` from the brew's `grindSetting`; `saveDetail()` corrects it only when that brew is the one in `posFrom`. `isGrinder` is a function declaration because `migrate()` calls it at load time, before the `const` helpers below it exist — anything `migrate()` uses must be defined above `let S=loadS()` or be hoisted, since `loadS()` swallows the error and returns an empty state.
 
+**Freshness** (`FRESH`, `freshTags`): each open bag gets two colour tags. Days from roast: blue under 5 (resting), green 5–28, amber 29–56, red after 56. Days from opening: green 0–14, amber 15–28, red after 28. The app does not store an opening date: `openDate()` is the date of the first started brew with that bean. Sources, weighted towards Hoffmann, the SCA and published studies: Hoffmann's video "A Beginner's Guide to Resting Coffee" (filter: 4–5 days of rest), his 2025 WBUR interview (buy within 3–4 weeks, use within another 3–4), his book *How to Make the Best Coffee at Home* ("a couple of weeks" after opening), the SCA "Coffee Decoded" article (fresh for about three weeks) and Smrke et al. 2022 (oxygen in an opened bag reaches ambient in 1–2 weeks). The 56 and 28-day "old" limits are estimates; no study sets a taste limit in days. Researched 2026-12-25.
+
 **Changing the data model**: add the new field to `newBrew()` **and** `newExt()` (or the bean/equipment form), add an additive default to `migrate()`, and bump `SCHEMA` plus the table in `backups/LEEME.md` when old data needs a rewrite. `migrate()` must keep accepting every older backup.
 
 `coffeeNum` is not guaranteed unique: two brews share number 101, and this is left as is. Use `id` as the key.
+
+## Photos
+
+Beans and equipment can have one photo each. Photos are **not** in `S` and not in `localStorage`:
+
+- Locally they are JPEG data URLs in IndexedDB (`cuaderno-fotos`), mirrored in memory in `FOTOS`. The key comes from the record id (`bean-<id>`, `equip-<id>`), so the JSON has no photo field and no schema change. The app reduces a new photo to 640 px (`fotoFromFile`).
+- In the cloud they are in a **second** secret Gist, "Cuaderno — fotos", one text file per photo (`bean-<id>.txt`). They are separate from the data Gist because every Gist API response carries the content of all files, so a data push would download every photo.
+- `fotoSync()` uploads what is pending (`cuaderno-fotos-pend` in `localStorage`), then downloads what is missing. It reads the light Gist list first (file names and sizes, no content) and requests the full Gist only when a file is missing locally. The full response truncates content once the total passes about 1 MB, so each file goes through `gistFileText()`.
+- The bean picker (`beanField`, `beanSheet`) replaces the bean `<select>`. It must not show bag notes or scores (blind tasting).
+- A paste-JSON backup does not contain photos.
 
 ## Repository Layout
 

@@ -139,6 +139,26 @@
   .geargroup:last-child{border-bottom:0}
   .geargroup .chips{margin:4px 0; flex:1}
   .geartype{width:84px; flex:none; font-size:12px; color:var(--ink2); line-height:1.25}
+  .foto{object-fit:cover; border-radius:10px; background:var(--line); flex:none; display:block}
+  .foto.ph{display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:20px}
+  .chip .foto{width:24px; height:24px; border-radius:50%; margin:-4px 6px -4px -6px; display:inline-block; vertical-align:middle}
+  .beanpick{display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:10px; border-radius:12px;
+    border:1px solid var(--line); background:var(--surface); color:var(--ink); font:inherit; min-height:64px}
+  .sheetbg{position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:50; display:flex; align-items:flex-end; justify-content:center}
+  .sheet{background:var(--page); width:100%; max-width:560px; max-height:88vh; border-radius:18px 18px 0 0;
+    display:flex; flex-direction:column; padding-bottom:env(safe-area-inset-bottom)}
+  .sheethead{display:flex; align-items:center; justify-content:space-between; padding:14px 16px 8px}
+  .sheethead b{font-family:var(--serif); font-size:19px}
+  .sheetbody{overflow-y:auto; -webkit-overflow-scrolling:touch; padding:0 12px 16px}
+  .pickrow{display:flex; gap:12px; align-items:stretch; width:100%; text-align:left; padding:10px; margin:8px 0; border-radius:14px;
+    border:1px solid var(--hair); background:var(--surface); color:var(--ink); font:inherit}
+  .pickrow.on{border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset}
+  .pickrow .small{margin-top:3px}
+  .picktags{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
+  .picktags span{font-size:12px; padding:2px 8px; border-radius:999px; background:var(--accent-soft); color:var(--ink)}
+  .picktags span.roast, .roast{font-size:12px; padding:2px 8px; border-radius:999px; font-weight:600; white-space:nowrap; border:1px solid currentColor; background:transparent}
+  .roast.early{color:var(--cur)} .roast.peak{color:var(--good)} .roast.late{color:var(--warn)} .roast.stale{color:var(--crit)} .roast.none{color:var(--muted); font-weight:400}
+  .fotoedit{display:flex; align-items:center; gap:12px}
   .grindcard{display:flex; align-items:center; gap:12px}
   .grindpos{font-family:var(--serif); font-size:44px; line-height:1; min-width:56px; text-align:center; color:var(--accent)}
   .grindcard .btn{min-width:44px; min-height:44px; font-size:20px; padding:0}
@@ -276,7 +296,7 @@ const RECIPES=[
 const SCHEMA=5;
 let S=loadS();
 let ui={tab:'brew', view:null, brewId:null, histId:null, beanEdit:null, equipEdit:null, editDetail:false,
-        histQ:'', histN:20, syncing:false, syncErr:''};
+        histQ:'', histN:20, syncing:false, syncErr:'', beanPick:false};
 let RT={int:null, curIdx:-1, c5:false, c0:false, ac:null, wl:null};
 
 function migrate(s){
@@ -380,6 +400,229 @@ const brewCost=b=>{ const be=bean(b.beanId), g=beanPerG(be);
 const winTxt=p=>(p.targetW!=null? p.targetW+' g ' : '')+'@ '+fmt(p.startT)+(p.endT!=null?'–'+fmt(p.endT):'');
 const fmtDate=iso=>{ if(!iso) return '–'; try{ const d=new Date(iso); return d.toLocaleDateString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }catch(e){ return iso.slice(0,16); } };
 
+/* ---------- fotos ----------
+   Las fotos no van en `S` ni en localStorage (límite de ~5 MB). Cada una es
+   un data URL JPEG en IndexedDB, con clave `bean-<id>` o `equip-<id>`: la
+   clave sale del id, así que el JSON no necesita ningún campo nuevo.
+   FOTOS es la copia en memoria para poder pintar sin esperar. */
+const FOTOS={};
+const FOTO_MAX=640;
+let fotoDb=null;
+const fotoKey=(kind,id)=>kind+'-'+id;
+function fotoStore(mode){ return fotoDb.transaction('fotos',mode).objectStore('fotos'); }
+async function fotoLoadAll(){
+  try{
+    fotoDb=await new Promise((res,rej)=>{ const r=indexedDB.open('cuaderno-fotos',1);
+      r.onupgradeneeded=()=>r.result.createObjectStore('fotos');
+      r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); });
+    await new Promise((res,rej)=>{ const c=fotoStore('readonly').openCursor();
+      c.onsuccess=()=>{ const cur=c.result; if(cur){ FOTOS[cur.key]=cur.value; cur.continue(); } else res(); };
+      c.onerror=()=>rej(c.error); });
+  }catch(e){}
+  if(Object.keys(FOTOS).length) render();
+  fotoSync();
+}
+function fotoPut(key,url){ FOTOS[key]=url; try{ if(fotoDb) fotoStore('readwrite').put(url,key); }catch(e){} }
+function fotoDel(key){ delete FOTOS[key]; try{ if(fotoDb) fotoStore('readwrite').delete(key); }catch(e){} }
+/* Reduce la foto a FOTO_MAX px de lado largo y la pasa a JPEG. */
+function fotoFromFile(file){
+  return new Promise((res,rej)=>{ const img=new Image(), u=URL.createObjectURL(file);
+    img.onload=()=>{ const k=Math.min(1, FOTO_MAX/Math.max(img.width,img.height));
+      const c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(u);
+      res(c.toDataURL('image/jpeg',.8)); };
+    img.onerror=()=>{ URL.revokeObjectURL(u); rej(new Error('No se pudo leer la imagen')); };
+    img.src=u; });
+}
+/* La foto de un grano o equipo. En el formulario de edición manda lo que
+   está pendiente de guardar (`_foto`, `_fotoDel`). */
+function fotoOf(kind,o){
+  if(!o) return null;
+  if(o._fotoDel) return null;
+  if(o._foto) return o._foto;
+  return o.id? (FOTOS[fotoKey(kind,o.id)]||null) : null;
+}
+function fotoTag(kind,o,w,h){
+  const u=fotoOf(kind,o), st='width:'+w+'px;height:'+h+'px';
+  return u? '<img class="foto" alt="" src="'+u+'" style="'+st+'">'
+          : '<div class="foto ph" style="'+st+'">'+(kind==='bean'?'☕':'⚙︎')+'</div>';
+}
+function fotoEdit(kind,o){
+  const has=!!fotoOf(kind,o);
+  return '<div class="fotoedit">'+fotoTag(kind,o,90,120)+'<div class="grow">'+
+    '<label class="btn block">'+(has?'Cambiar foto':'＋ Foto')+
+      '<input type="file" accept="image/*" data-fotoin="'+kind+'" style="display:none"></label>'+
+    (has?'<button class="btn block danger" data-act="fotoQuitar" data-kind="'+kind+'" style="margin-top:8px">Quitar foto</button>':'')+
+    '</div></div>';
+}
+/* Aplica al guardar lo que quedó pendiente en el formulario. */
+function fotoCommit(kind,e){
+  const k=fotoKey(kind,e.id);
+  if(e._fotoDel){ if(FOTOS[k]) fotoRemove(k); }
+  else if(e._foto){ fotoPut(k, e._foto); fotoMark(k,'put'); fotoSync(); }
+  delete e._foto; delete e._fotoDel;
+}
+/* Borra una foto aquí y deja anotado que hay que borrarla en la nube. */
+function fotoRemove(k){ fotoDel(k); fotoMark(k,'del'); fotoSync(); }
+
+/* ---------- fotos en la nube ----------
+   Las fotos van a un Gist secreto aparte («Cuaderno — fotos»), un archivo
+   de texto por foto (`bean-<id>.txt`) con el data URL dentro. Van aparte
+   porque cada respuesta de la API trae el contenido de todos los archivos
+   del Gist: en el Gist de datos, cada guardado bajaría todas las fotos.
+   - Subir: un PATCH por foto, solo con ese archivo. Lo que falta por subir
+     o borrar se apunta en localStorage (FOTO_PEND) y sobrevive sin red.
+   - Bajar: la lista de Gists (ligera, sin contenido) dice qué archivos hay
+     y su tamaño; solo si falta alguno aquí se pide el Gist entero. */
+const FOTO_DESC='Cuaderno — fotos';
+const FOTO_PEND='cuaderno-fotos-pend';
+const fotoFile=k=>k+'.txt';
+const loadPend=()=>{ try{ return JSON.parse(localStorage.getItem(FOTO_PEND))||{}; }catch(e){ return {}; } };
+const savePend=p=>localStorage.setItem(FOTO_PEND, JSON.stringify(p));
+function fotoMark(k,op){ const p=loadPend(); p[k]=op; savePend(p); }
+function fotoUnmark(k,op){ const p=loadPend(); if(p[k]===op){ delete p[k]; savePend(p); } }
+let fotoBusy=false, fotoAgain=false;
+async function fotoGistMeta(sc){
+  const gists=await ghApi('GET','/gists?per_page=100', sc.token);
+  return gists.find(g=>g.description===FOTO_DESC) || null;
+}
+function fotoSetGist(id){ const sc=loadSync(); sc.fotoGistId=id; saveSync(sc); }
+async function fotoSync(manual){
+  const sc=loadSync();
+  if(!sc.token){ if(manual) toast('Configura la nube primero.'); return; }
+  if(fotoBusy){ fotoAgain=true; return; }
+  fotoBusy=true;
+  let up=0, down=0;
+  try{
+    let meta=await fotoGistMeta(sc);
+    let gid=meta?meta.id:null;
+    if(gid!==sc.fotoGistId) fotoSetGist(gid);
+    /* 1) lo que está aquí y no en la nube, y no es un borrado pendiente, se sube */
+    const remote=meta?meta.files:{};
+    let pend=loadPend();
+    Object.keys(FOTOS).forEach(k=>{ if(!remote[fotoFile(k)] && !pend[k]) fotoMark(k,'put'); });
+    pend=loadPend();
+    for(const k of Object.keys(pend)){
+      const op=pend[k], files={};
+      if(op==='put'){
+        if(!FOTOS[k]){ fotoUnmark(k,op); continue; }
+        files[fotoFile(k)]={content:FOTOS[k]};
+        if(!gid){ const g=await ghApi('POST','/gists', sc.token, {description:FOTO_DESC, public:false, files}); gid=g.id; fotoSetGist(gid); }
+        else await ghSend('PATCH','/gists/'+gid, sc.token, {files});
+        up++;
+      } else if(gid && remote[fotoFile(k)]){
+        files[fotoFile(k)]=null;
+        await ghSend('PATCH','/gists/'+gid, sc.token, {files});
+      }
+      fotoUnmark(k,op);
+    }
+    /* 2) lo que está en la nube y falta aquí (o cambió de tamaño) se baja */
+    pend=loadPend();
+    const want=Object.keys(remote).filter(f=>f.endsWith('.txt')).map(f=>f.slice(0,-4))
+      .filter(k=>!pend[k] && (!FOTOS[k] || FOTOS[k].length!==remote[fotoFile(k)].size));
+    if(want.length){
+      const full=await ghApi('GET','/gists/'+gid, sc.token);
+      for(const k of want){ const f=full.files[fotoFile(k)]; if(!f) continue;
+        const t=await gistFileText(f);
+        if(t.startsWith('data:image/')){ fotoPut(k,t); down++; } }
+    }
+    if(manual) toast(up||down? 'Fotos: '+up+' subidas, '+down+' bajadas.' : 'Las fotos ya están al día.');
+    if(up||down||manual) render();
+  }catch(e){
+    if(manual) toast('Fotos: '+e.message);
+  }
+  fotoBusy=false;
+  if(fotoAgain){ fotoAgain=false; fotoSync(); }
+}
+
+/* ---------- selector de grano ---------- */
+/* Preparaciones que cuentan como uso: las que llegaron a arrancar. */
+const usesOf=bid=>S.brews.filter(b=>b.beanId===bid && b.status!=='setup');
+const lastUse=bid=>{ const x=usesOf(bid).slice(-1)[0]; return x?x.date:''; };
+/* --- frescura: dos líneas de tiempo ---
+   1) Días desde el tueste. Manda mientras la bolsa está cerrada.
+   2) Días desde que se abrió. La app no pregunta la fecha: la bolsa se
+      abrió el día de la primera preparación con ese grano.
+   Café de filtro, tueste claro a medio, en grano, bolsa con válvula.
+   Pesan más Hoffmann, la SCA y los estudios que las páginas de tostadores.
+   - rest 5: Hoffmann, «A Beginner's Guide to Resting Coffee»: para filtro,
+     «four or five days is a good starting point».
+   - openBy 28: Hoffmann (comprar con 3–4 semanas como mucho); la SCA habla
+     de «fresco» unas 3 semanas y de una ventana de 1 a 4 semanas.
+   - old 56: los límites de fuera de Hoffmann (3–4 semanas + otras 3–4).
+     Poca certeza: una bolsa bien cerrada puede aguantar más.
+   - openOk 14: Hoffmann, «How to Make the Best Coffee at Home»: abierta la
+     bolsa hay «a couple of weeks» del mejor café y luego baja poco a poco.
+     Smrke et al. 2022 (ZHAW/SCA): el oxígeno dentro de la bolsa llega al
+     del aire en 1–2 semanas.
+   - openOld 28: estimación; ninguna fuente fuerte da ese día.
+   Ningún estudio fija un límite de sabor en días: el color quiere decir
+   «pasado su mejor momento», no «malo». */
+const FRESH={ rest:5, openBy:28, old:56,      /* desde el tueste */
+              openOk:14, openOld:28 };          /* desde que se abrió */
+const openDate=bid=>{ const d=usesOf(bid).map(b=>b.date).filter(Boolean).sort()[0]; return d||null; };
+const daysBetween=(a,b)=>Math.round((new Date(b||today())-new Date(a))/86400000);
+function roastState(d, opened){
+  if(d<FRESH.rest)    return {k:'early', txt:'aún reposando'};
+  if(d<=FRESH.openBy) return {k:'peak',  txt:opened?'':'lista para abrir'};
+  if(d<=FRESH.old)    return {k:'late',  txt:opened?'':'ábrela pronto'};
+  return {k:'stale', txt:opened?'':'vieja'};
+}
+function openState(d){
+  if(d<=FRESH.openOk)  return {k:'peak'};
+  if(d<=FRESH.openOld) return {k:'late'};
+  return {k:'stale'};
+}
+/* Etiquetas de color: tueste y, si ya se abrió, días abierta. */
+function freshTags(be, refDate){
+  if(!be) return '';
+  const od=openDate(be.id), ref=refDate||today();
+  let h='';
+  if(be.roastDate){ const d=dpr(be.roastDate,ref), st=roastState(d, !!od);
+    h+='<span class="roast '+st.k+'">'+d+' d de tueste'+(st.txt?' · '+st.txt:'')+'</span>'; }
+  else h+='<span class="roast none">sin fecha de tueste</span>';
+  if(od){ const d=Math.max(0,daysBetween(od,ref));
+    h+='<span class="roast '+openState(d).k+'">'+(d===0?'abierta hoy':'abierta hace '+d+' d')+'</span>'; }
+  else h+='<span class="roast none">sin abrir</span>';
+  return h;
+}
+/* El campo «Grano»: un botón con la foto que abre el selector. */
+function beanField(b){
+  const be=bean(b.beanId);
+  return '<button class="beanpick" data-act="beanPickOpen">'+fotoTag('bean',be,48,64)+
+    '<div class="grow">'+(be? '<b>'+esc(be.name)+'</b><div class="small">'+
+        esc([be.roaster, [be.variety,be.process].filter(Boolean).join(' · ')].filter(Boolean).join(' · '))+'</div>'+
+        '<div class="picktags">'+freshTags(be,b.date)+'</div>'+wbar(be)
+      : '<b>'+(b.kind==='externa'?'(no está en mis granos)':'— elige el grano —')+'</b>')+
+    '</div><span class="muted">Cambiar ›</span></button>'+(ui.beanPick?beanSheet(b):'');
+}
+function beanSheet(b){
+  const list=S.beans.filter(x=>!x.finished||x.id===b.beanId)
+    .map((x,i)=>[lastUse(x.id),i,x]).sort((p,q)=> p[0]<q[0]?1 : p[0]>q[0]?-1 : q[1]-p[1]).map(x=>x[2]);
+  let h='<div class="sheetbg" data-act="beanPickClose"><div class="sheet" data-act="noop">'+
+    '<div class="sheethead"><b>Elige el grano</b><button class="btn" data-act="beanPickClose" aria-label="Cerrar">✕</button></div>'+
+    '<div class="sheetbody">';
+  if(b.kind==='externa') h+='<button class="pickrow'+(!b.beanId?' on':'')+'" data-act="beanPick" data-id="">'+
+    '<div class="grow"><b>No está en mis granos</b></div></button>';
+  if(!list.length) h+='<div class="card small">No hay bolsas abiertas — añade una en la pestaña <b>Granos</b>.</div>';
+  list.forEach(be=>{
+    const n=usesOf(be.id).length, lu=lastUse(be.id);
+    const who=[be.roaster, be.producer].filter(Boolean).join(' · ');
+    const what=[be.variety, be.process, be.origin, be.altitude?be.altitude+' msnm':''].filter(Boolean).join(' · ');
+    const tags=[];
+    if(n) tags.push(n+(n===1?' preparación':' preparaciones')+' · última '+lu);
+    if(be.finished) tags.push('terminada');
+    h+='<button class="pickrow'+(b.beanId===be.id?' on':'')+'" data-act="beanPick" data-id="'+be.id+'">'+
+      fotoTag('bean',be,84,112)+
+      '<div class="grow"><b>'+esc(be.name)+'</b>'+
+      (who?'<div class="small">'+esc(who)+'</div>':'')+
+      (what?'<div class="small">'+esc(what)+'</div>':'')+
+      '<div class="picktags">'+freshTags(be,b.date)+tags.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>'+
+      wbar(be)+'</div></button>';
+  });
+  return h+'</div></div></div>';
+}
+
 /* ---------- sync (GitHub Gist) ---------- */
 function loadSync(){ try{ return JSON.parse(localStorage.getItem(SYNC_KEY))||{}; }catch(e){ return {}; } }
 function saveSync(s){ localStorage.setItem(SYNC_KEY, JSON.stringify(s)); }
@@ -395,6 +638,14 @@ async function ghApi(method, path, token, body){
   return res.json();
 }
 
+/* Como ghApi, pero no lee la respuesta: la de un PATCH a un Gist trae el
+   contenido de todos sus archivos y no hace falta. */
+async function ghSend(method, path, token, body){
+  const res=await fetch('https://api.github.com'+path, {method, body:JSON.stringify(body),
+    headers:{'Authorization':'Bearer '+token, 'Accept':'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28'}});
+  try{ if(res.body) res.body.cancel(); }catch(e){}
+  if(!res.ok) throw new Error(res.status===401?'Token inválido o expirado':('Error '+res.status));
+}
 async function syncPush(auto){
   const sc=loadSync();
   if(!sc.token){ if(!auto) toast('Configura el token primero.'); return false; }
@@ -456,6 +707,7 @@ async function syncPull(){
     saveSync(sc);
     toast('Datos restaurados desde la nube.');
     render();
+    fotoSync();
   } catch(e){
     toast('Error: '+e.message);
   }
@@ -638,7 +890,7 @@ function gearChips(b){
   return '<div class="geargroups">'+gearGroups().map(gr=>
     '<div class="geargroup"><div class="geartype">'+esc(gr.label)+'</div><div class="chips">'+gr.items.map(g=>
       '<button class="chip'+(b.gearIds.includes(g.id)?' on':'')+'" data-act="gearTog" data-id="'+g.id+'">'+
-      esc(g.name)+'</button>').join('')+'</div></div>').join('')+'</div>';
+      (fotoOf('equip',g)?fotoTag('equip',g,24,24):'')+esc(g.name)+'</button>').join('')+'</div></div>').join('')+'</div>';
 }
 function guia(){
   return '<details class="guia"><summary>Guía rápida (reglas de oro)</summary><ul>'+
@@ -653,15 +905,10 @@ function guia(){
   '</ul></details>';
 }
 function vSetup(b){
-  const beanOpts='<option value="">— elige —</option>'+S.beans.filter(be=>!be.finished||be.id===b.beanId)
-    .map(be=>{ const rem=beanRemain(be);
-      return '<option value="'+be.id+'" '+(b.beanId===be.id?'selected':'')+'>'+
-        esc(be.name)+(be.roastDate?' ('+dpr(be.roastDate,b.date)+' d)':'')+
-        (rem!=null?' · ~'+Math.max(0,rem)+' g':'')+'</option>'; }).join('');
   const recOpts=RECIPES.map((r,i)=>'<option value="'+i+'">'+esc(r.name)+'</option>').join('');
   return '<h2>Café <input type="number" inputmode="numeric" value="'+b.coffeeNum+'" data-bind="coffeeNum" data-num style="width:84px;display:inline-block;font-family:var(--serif);font-size:20px;padding:6px 8px"> — preparación</h2>'+
   '<div class="card">'+
-    '<label class="f">Grano</label><select data-bind="beanId">'+beanOpts+'</select>'+
+    '<label class="f">Grano</label>'+beanField(b)+
     '<label class="f">Equipo usado (toca para marcar)</label>'+gearChips(b)+
     '<div class="row"><div class="grow"><label class="f">Método</label><input type="text" value="'+esc(b.method)+'" data-bind="method"></div>'+
     '<div style="width:120px"><label class="f">Ajuste molienda</label><input type="text" inputmode="decimal" value="'+esc(b.grindSetting)+'" data-bind="grindSetting"></div></div>'+
@@ -843,12 +1090,6 @@ function afterTaste(b){
   bindRadarInput('radarIn', b.scores, rerender);
 }
 
-function detailBeanOpts(b){
-  return '<option value="">'+(b.kind==='externa'?'(no está en mis granos)':'— elige —')+'</option>'+
-    S.beans.filter(x=>!x.finished||x.id===b.beanId)
-      .map(x=>'<option value="'+x.id+'" '+(b.beanId===x.id?'selected':'')+'>'+esc(x.name)+
-        (x.finished?' (terminada)':'')+'</option>').join('');
-}
 function vDetail(b, fresh){
   const be=bean(b.beanId);
   const ed=fresh||ui.editDetail;
@@ -906,7 +1147,7 @@ function vDetail(b, fresh){
         '<input type="date" value="'+esc(b.date)+'" data-bind="date"></div>'+
       '<div style="width:112px"><label class="f">Temp °C</label>'+
         '<input type="text" inputmode="decimal" value="'+esc(b.temp)+'" data-bind="temp" placeholder="opc."></div></div>'+
-      '<label class="f">Grano</label><select data-bind="beanId">'+detailBeanOpts(b)+'</select>'+
+      '<label class="f">Grano</label>'+beanField(b)+
       '<label class="f">Equipo usado (toca para marcar)</label>'+gearChips(b)+
       '<div class="row"><div class="grow"><label class="f">Método</label>'+
         '<input type="text" value="'+esc(b.method)+'" data-bind="method"></div>'+
@@ -941,7 +1182,7 @@ function vDetail(b, fresh){
         '<input type="date" value="'+esc(b.date)+'" data-bind="date"></div></div>'+
       '<label class="f">Café (lo que sepas)</label>'+
         '<input type="text" value="'+esc(b.cafeTexto)+'" data-bind="cafeTexto">'+
-      '<label class="f">O elige de mis granos</label><select data-bind="beanId">'+detailBeanOpts(b)+'</select>'+
+      '<label class="f">O elige de mis granos</label>'+beanField(b)+
       '<label class="f">Método (si se sabe)</label>'+
         '<input type="text" value="'+esc(b.method)+'" data-bind="method">'+
     '</div>';
@@ -1004,12 +1245,13 @@ function beanLine(be){
   const n=S.brews.filter(x=>x.beanId===be.id).length, perG=beanPerG(be);
   const meta=[be.roaster, be.producer, be.origin, be.altitude?be.altitude+' msnm':''].filter(Boolean).join(' · ');
   const sub=[[be.variety,be.process].filter(Boolean).join(' · ')];
-  if(be.roastDate) sub.push('tostado '+be.roastDate+' ('+dpr(be.roastDate)+' d)');
+  if(be.roastDate) sub.push('tostado '+be.roastDate);
   sub.push(n===1?'1 preparación':n+' preparaciones');
   if(perG!=null) sub.push(money(perG*100,be.currency)+'/100 g');
-  return '<div class="beanline"><div class="grow"><b>'+esc(be.name)+'</b>'+
+  return '<div class="beanline">'+fotoTag('bean',be,48,64)+'<div class="grow"><b>'+esc(be.name)+'</b>'+
     (meta?'<div class="small">'+esc(meta)+'</div>':'')+
     '<div class="small">'+esc(sub.filter(Boolean).join(' · '))+'</div>'+
+    (be.finished?'':'<div class="picktags">'+freshTags(be)+'</div>')+
     (be.finished?'':wbar(be))+
     (be.notes?'<div class="muted">'+esc(be.notes)+'</div>':'')+'</div>'+
     '<button class="btn" data-act="beanEdit" data-id="'+be.id+'">Editar</button></div>';
@@ -1020,7 +1262,7 @@ function vBeans(){
     const curOpts=['BOB','USD','EUR'].map(c=>'<option value="'+c+'" '+(be.currency===c?'selected':'')+'>'+CURS[c]+'</option>').join('');
     const chans=S.beans.map(b=>b.channel).filter((v,i,a)=>v&&a.indexOf(v)===i);
     const perG=beanPerG(be), used=be.id?beanUsed(be.id):0, est=beanRemain(be);
-    return '<h2>'+(be.id?'Editar grano':'Nuevo grano')+'</h2><div class="card">'+
+    return '<h2>'+(be.id?'Editar grano':'Nuevo grano')+'</h2><div class="card">'+fotoEdit('bean',be)+'</div><div class="card">'+
     '<label class="f">Nombre *</label><input type="text" value="'+esc(be.name)+'" data-bbind="name" placeholder="Typica Caturra Anaeróbico">'+
     '<label class="f">Tostador</label><input type="text" value="'+esc(be.roaster)+'" data-bbind="roaster" placeholder="4 Llamas">'+
     '<label class="f">Productor / finca</label><input type="text" value="'+esc(be.producer)+'" data-bbind="producer" placeholder="Finca Waliki · Andrés Torrico">'+
@@ -1078,7 +1320,7 @@ function vEquip(){
   if(ui.equipEdit!==null){
     const g=ui.equipEdit;
     const typeOpts=EQUIP_TYPES.map(t=>'<option value="'+t+'">').join('');
-    return '<h2>'+(g.id?'Editar equipo':'Nuevo equipo')+'</h2><div class="card">'+
+    return '<h2>'+(g.id?'Editar equipo':'Nuevo equipo')+'</h2><div class="card">'+fotoEdit('equip',g)+'</div><div class="card">'+
     '<label class="f">Tipo</label><input type="text" list="eqtypes" value="'+esc(g.type)+'" data-ebind="type" placeholder="Molinillo, Dripper, Filtros… o lo que sea">'+
     '<datalist id="eqtypes">'+typeOpts+'</datalist>'+
     '<label class="f">Nombre *</label><input type="text" value="'+esc(g.name)+'" data-ebind="name" placeholder="Comandante C40 MK4 · V60 02 plástico · Filtros Hario blancos…">'+
@@ -1097,7 +1339,7 @@ function vEquip(){
     for(const t in byType){
       h+='<h3>'+esc(t)+'</h3><div class="card" style="padding:4px 14px">'+byType[t].map(g=>{
         const n=S.brews.filter(x=>(x.gearIds||[]).includes(g.id)).length;
-        return '<div class="beanline"><div><b>'+esc(g.name)+'</b>'+
+        return '<div class="beanline">'+(fotoOf('equip',g)?fotoTag('equip',g,48,48):'')+'<div class="grow"><b>'+esc(g.name)+'</b>'+
         '<div class="small">'+(isGrinder(g)&&g.pos?'ahora en '+esc(g.pos)+' · ':'')+n+' preparación'+(n===1?'':'es')+(g.notes?' · '+esc(g.notes):'')+'</div></div>'+
         '<button class="btn" data-act="equipEdit" data-id="'+g.id+'">Editar</button></div>';
       }).join('')+'</div>';
@@ -1176,6 +1418,9 @@ function vSyncSection(){
       '<div class="row" style="margin-top:10px">'+
         '<button class="btn primary grow" data-act="syncPush">Enviar ahora</button>'+
         '<button class="btn" data-act="syncPull">Restaurar</button></div>'+
+      '<div class="sync-status" style="margin-top:10px">Fotos: '+Object.keys(FOTOS).length+' en este teléfono'+
+        (Object.keys(loadPend()).length?' · '+Object.keys(loadPend()).length+' por sincronizar':'')+'</div>'+
+      '<button class="btn block" data-act="fotoSync" style="margin-top:6px">Sincronizar fotos</button>'+
       '<button class="btn ghost danger" data-act="syncDisconnect" style="margin-top:8px">Desconectar nube</button>'+
       '</div>';
   } else {
@@ -1303,9 +1548,9 @@ function stopInt(){ if(RT.int){ clearInterval(RT.int); RT.int=null; } }
 
 /* ---------- acciones ---------- */
 const acts={
-  tab(d){ ui.tab=d.tab; ui.histId=null; ui.beanEdit=null; ui.equipEdit=null;
+  tab(d){ ui.beanPick=false; ui.tab=d.tab; ui.histId=null; ui.beanEdit=null; ui.equipEdit=null;
     ui.histQ=''; ui.histN=HIST_PAGE; ui.syncErr=''; render(); },
-  home(){ ui.tab='brew'; ui.view=null; ui.brewId=null; ui.editDetail=false; ui.syncErr=''; render(); },
+  home(){ ui.beanPick=false; ui.tab='brew'; ui.view=null; ui.brewId=null; ui.editDetail=false; ui.syncErr=''; render(); },
   newBrew(){
     const last=S.brews.filter(x=>x.kind!=='externa').slice(-1)[0];
     const lastBean=last?bean(last.beanId):null;
@@ -1404,13 +1649,19 @@ const acts={
     if(e._remainInput!=null && e.id && e.bagWeight>0)
       e.adjustG=Math.round((e._remainInput-(e.bagWeight-beanUsed(e.id)))*10)/10;
     delete e._remainInput;
-    if(e.id){ const i=S.beans.findIndex(b=>b.id===e.id); S.beans[i]=e; }
-    else { e.id=uid(); S.beans.push(e); }
+    if(!e.id){ e.id=uid(); fotoCommit('bean',e); S.beans.push(e); }
+    else { fotoCommit('bean',e); const i=S.beans.findIndex(b=>b.id===e.id); S.beans[i]=e; }
     save(); ui.beanEdit=null; render(); },
   beanDel(d,elm){ if(!armed(elm)) return;
-    S.beans=S.beans.filter(b=>b.id!==d.id); save(); ui.beanEdit=null; render(); toast('Grano borrado'); },
+    S.beans=S.beans.filter(b=>b.id!==d.id); if(FOTOS[fotoKey('bean',d.id)]) fotoRemove(fotoKey('bean',d.id)); save(); ui.beanEdit=null; render(); toast('Grano borrado'); },
   grindAdj(d){ const g=gear(d.id), n=numOrNull(g&&g.pos); if(n==null) return;
     g.pos=String(Math.round((n+(+d.d))*100)/100); g.posFrom='manual'; save(); render(); },
+  noop(){},
+  fotoSync(){ toast('Sincronizando fotos…'); fotoSync(true); },
+  beanPickOpen(){ ui.beanPick=true; render(); },
+  beanPickClose(){ ui.beanPick=false; render(); },
+  beanPick(d){ const b=brew(ui.brewId||ui.histId); if(b){ b.beanId=d.id||''; save(); } ui.beanPick=false; render(); },
+  fotoQuitar(d){ const e=d.kind==='bean'?ui.beanEdit:ui.equipEdit; if(!e) return; delete e._foto; e._fotoDel=true; render(); },
   equipNew(){ ui.equipEdit={id:null,type:'',name:'',notes:''}; render(); },
   equipEdit(d){ ui.equipEdit=JSON.parse(JSON.stringify(gear(d.id))); render(); },
   equipCancel(){ ui.equipEdit=null; render(); },
@@ -1418,11 +1669,11 @@ const acts={
     if(!e.type||!e.type.trim()) e.type='Otro';
     if(isGrinder(e)){ const old=e.id?gear(e.id):null; if(e.pos==null) e.pos='';
       e.pos=String(e.pos).trim(); if(!old || String(old.pos||'')!==e.pos) e.posFrom=e.pos?'manual':''; }
-    if(e.id){ const i=S.equip.findIndex(g=>g.id===e.id); S.equip[i]=e; }
-    else { e.id=uid(); S.equip.push(e); }
+    if(!e.id){ e.id=uid(); fotoCommit('equip',e); S.equip.push(e); }
+    else { fotoCommit('equip',e); const i=S.equip.findIndex(g=>g.id===e.id); S.equip[i]=e; }
     save(); ui.equipEdit=null; render(); },
   equipDel(d,elm){ if(!armed(elm)) return;
-    S.equip=S.equip.filter(g=>g.id!==d.id); S.brews.forEach(b=>{ b.gearIds=(b.gearIds||[]).filter(x=>x!==d.id); });
+    S.equip=S.equip.filter(g=>g.id!==d.id); if(FOTOS[fotoKey('equip',d.id)]) fotoRemove(fotoKey('equip',d.id)); S.brews.forEach(b=>{ b.gearIds=(b.gearIds||[]).filter(x=>x!==d.id); });
     save(); ui.equipEdit=null; render(); toast('Equipo borrado'); },
   copyAll(){ copyText(JSON.stringify(S)); toast('Datos copiados como JSON — guárdalos en un lugar seguro.'); },
   restore(d,elm){ const t=document.getElementById('restorebox').value.trim(); if(!t){ toast('Pega primero el JSON.'); return; }
@@ -1443,6 +1694,7 @@ const acts={
     if(old.gistId){
       saveSync(Object.assign({}, old, {token}));
       await syncPush();
+      fotoSync();
       return;
     }
     toast('Buscando datos en la nube…');
@@ -1455,11 +1707,13 @@ const acts={
         saveSync(sc);
         toast('Conectado a Gist existente.');
         render();
+        fotoSync();
         return;
       }
     }catch(e){}
     saveSync(sc);
     await syncPush();
+    fotoSync();
   },
   async syncPush(){ await syncPush(); },
   async syncPull(d,elm){ if(!armed(elm)) return; await syncPull(); },
@@ -1509,6 +1763,9 @@ document.addEventListener('input',ev=>{
 });
 document.addEventListener('change',ev=>{
   const t=ev.target;
+  if(t.dataset.fotoin){ const e=t.dataset.fotoin==='bean'?ui.beanEdit:ui.equipEdit, f=t.files&&t.files[0];
+    if(e && f) fotoFromFile(f).then(u=>{ e._foto=u; e._fotoDel=false; render(); }).catch(err=>toast(err.message));
+    return; }
   if(t.dataset.bindtime){ const b=brew(ui.brewId||ui.histId); if(!b) return;
     setPath(b, t.dataset.bindtime, parseT(t.value)); save(); return; }
   if(t.id==='recipeSel'){ const dsc=document.getElementById('recipeDesc');
@@ -1541,6 +1798,7 @@ if('serviceWorker' in navigator){
 
 /* ---------- arranque ---------- */
 render();
+fotoLoadAll();
 </script>
 </body>
 </html>
