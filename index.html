@@ -306,6 +306,7 @@
   .numsline{font-family:var(--round); font-weight:700; font-size:17px; font-variant-numeric:tabular-nums}
   textarea.auto{field-sizing:content; min-height:46px}
   .rowmore{padding:0 12px 14px}
+  .li .sub b,.set b{color:var(--accent-t)}
   .upto{display:none; font-size:.5em; font-weight:600; letter-spacing:0} .phase[data-ph="wait"] .upto{display:inline}
   .li.foldh{padding:10px 12px; min-height:60px}
   .tiles{align-items:flex-start}
@@ -420,7 +421,7 @@ const SCHEMA=5;
 let S=loadS();
 let ui={tab:'brew', view:null, brewId:null, histId:null, beanEdit:null, equipEdit:null, editDetail:false,
         histQ:'', histN:20, syncing:false, syncErr:'', beanPick:false, recipeFor:null,
-        beanPage:null, cafes:'bolsas', rankBy:'avg', homeSort:'rec', histF:'todo', fold:{}, src:null, pristine:null, planBase:null,
+        beanPage:null, beanFrom:null, cafes:'bolsas', rankBy:'avg', homeSort:'rec', histF:'todo', fold:{}, src:null, pristine:null, planBase:null,
         rateKeep:[], reveal:false};
 let RT={int:null, curIdx:-1, c5:false, c0:false, ac:null, wl:null};
 
@@ -730,7 +731,7 @@ function tinySet(b){ const l=S.brews.filter(x=>x.kind!=='externa'&&x.status==='s
   return (l&&l.method!==b.method&&b.method? b.method+' · ':'')+shortSet(b).replace('molienda ',''); }
 /* De dónde pueden salir los ajustes de una preparación nueva: la mejor de
    ese grano, la última de ese grano y la última de todas. */
-function sources(bid, exceptId){
+function sources(bid, exceptId, all){
   const own=S.brews.filter(b=>b.kind!=='externa' && b.status==='scored' && b.id!==exceptId);
   const best=bestBrew(bid, exceptId), lastB=beanBrews(bid).filter(b=>b.id!==exceptId).slice(-1)[0], last=own.slice(-1)[0], out=[];
   if(best) out.push({b:best.b, t:best.by==='rating'?'Tu mejor, '+best.b.rating:'Mejor araña', by:best.by});
@@ -738,12 +739,12 @@ function sources(bid, exceptId){
   if(last && !out.some(o=>o.b.id===last.id)) out.push({b:last, t:'La anterior', by:'last'});
   /* Solo interesan las que dicen algo distinto de las anteriores. */
   const sig=b=>settingsOf(b).join('|')+JSON.stringify((b.plan||[]).map(p=>[p.targetW,p.startT,p.endT]));
-  return out.filter((o,i)=>!out.slice(0,i).some(p=>sig(p.b)===sig(o.b)));
+  return all? out : out.filter((o,i)=>!out.slice(0,i).some(p=>sig(p.b)===sig(o.b)));
 }
 /* La que se usa si no se toca nada: la mejor con nota; si no hay notas, la
    última con ese grano; si es nuevo, la última de todas. */
-function startSource(bid, exceptId){ const o=sources(bid, exceptId);
-  return o.find(x=>x.by==='rating') || o.find(x=>x.by==='bean') || (o[0]&&o[0].by==='radar'&&beanBrews(bid).slice(-1)[0]===o[0].b? o[0] : null) || o.find(x=>x.by==='last') || null; }
+function startSource(bid, exceptId){ const o=sources(bid, exceptId, true), lastB=beanBrews(bid).filter(b=>b.id!==exceptId).slice(-1)[0];
+  return o.find(x=>x.by==='rating') || (lastB&&{b:lastB, by:'bean'}) || o.find(x=>x.by==='last') || null; }
 /* Copia los ajustes de `src` a `b`, que está en montaje. */
 function fillFrom(b, src, done){
   ['method','grindSetting','dose','ratio','water','temp','waterProfile'].forEach(k=>{ b[k]=src[k]; });
@@ -886,7 +887,7 @@ const avgTag=bid=>{ const a=beanAvg(bid); return a? '<span class="avg"><b>'+coma
 /* Mientras hay una taza de este café sin cerrar, lo escrito antes se tapa:
    leerlo condiciona la cata. Se puede destapar a propósito. */
 const blindNow=bid=>!ui.reveal && S.brews.some(b=>b.beanId===bid && b.status!=='scored');
-const blindMsg=()=>'<div class="blind">Tienes una taza de este café sin cerrar: las notas y arañas anteriores están tapadas.<br><button class="lnk" data-act="reveal">Verlas igualmente</button></div>';
+const blindMsg=()=>'<div class="blind">'+(canUse()?'Vas a preparar este café':'Tienes una taza de este café sin cerrar')+': las notas y arañas anteriores están tapadas.<br><button class="lnk" data-act="reveal">Verlas igualmente</button></div>';
 const canUse=()=>{ const c=brew(ui.brewId); return !!(ui.tab==='brew' && ui.view==='setup' && c && c.status==='setup'); };
 /* Una preparación dentro de la ficha: fila compacta que se abre. Las que no
    tienen nota enseñan la fila de números ya abierta, para poder poner nota a
@@ -1310,7 +1311,7 @@ function finishFirst(L){ const k=be=>{ const c=cupsLeft(be); return [c!=null&&c<
 function vStart(){
   const undone=S.brews.filter(b=>b.status!=='scored').slice().reverse();
   let h=bar('Cuaderno', null, gearBtn());
-  if(ui.syncErr) h+=syncCard();
+  const sc=loadSync(); if(ui.syncErr || (sc.gistId && !sc.token)) h+=syncCard();
   undone.forEach((b,i)=>{ const be=bean(b.beanId), nm=esc(be?be.name:(b.cafeTexto||'—')), run=b.status==='live'&&!b.endedAt&&b.startedAt;
     h+='<div class="alert row"><div class="grow"><b>'+(run?'En marcha':b.status==='setup'||!b.endedAt&&b.status==='live'?'A medio montar':'Sin cerrar')+'</b><div class="sub">'+brewTitle(b)+' · '+nm+' · '+fdate(b.date)+'</div></div>'+
       '<button class="btn primary" data-act="resume" data-id="'+b.id+'">Seguir</button></div>'; });
@@ -1395,17 +1396,19 @@ function planView(b){
 }
 /* Los campos que se repiten en el montaje y al editar una preparación. */
 function vSetup(b){
-  const be=bean(b.beanId), ri=planName(b), src=ui.src&&brew(ui.src), opts=sources(b.beanId, b.id), n=beanBrews(b.beanId).filter(x=>x.id!==b.id).length;
+  const be=bean(b.beanId), ri=planName(b), src=ui.src&&brew(ui.src), opts=sources(b.beanId, b.id), sig=ui.src&&brew(ui.src)?tinySet(brew(ui.src)):'', n=beanBrews(b.beanId).filter(x=>x.id!==b.id).length;
   const last=S.brews.filter(x=>x.kind!=='externa'&&x.status==='scored').slice(-1)[0];
   const gn=b.gearIds.filter(id=>!isGrinder(gear(id))).map(id=>{ const g=gear(id); if(!g) return ''; const nw=last&&!last.gearIds.includes(id); return nw?'<b style="color:var(--warn)">'+esc(g.name)+'</b>':esc(g.name); }).filter(Boolean);
   const wnew=last&&last.waterProfile!==b.waterProfile, mnew=last&&last.method!==b.method;
   const warn=x=>'<b style="color:var(--warn)">'+x+'</b>';
   const setSum=[mnew?warn(esc(b.method)):esc(b.method)].concat(gn, [wnew?warn(esc(b.waterProfile)):esc(b.waterProfile)]).filter(Boolean).join(' · ');
+  /* La de partida puede estar representada por otra con los mismos ajustes. */
+  const on=o=>opts.some(x=>x.b.id===ui.src)? o.b.id===ui.src : !!sig && tinySet(o.b)===sig;
   const gh=grindHint(b);
   return bar(brewTitle(b), 'leave')+
   '<button class="beanhd" data-act="beanPickOpen">'+fotoTag('bean',be,56,72)+'<span class="grow" style="min-width:0"><span class="nm">'+(be?esc(be.name):'Elige el café')+'</span>'+
     (be?'<span class="meta">'+freshOne(be)+cupsTag(be,b.dose)+'</span>':'')+'</span><span class="lnk" style="display:inline-flex;align-items:center">Cambiar</span></button>'+(ui.beanPick?beanSheet(b):'')+
-  (opts.length>1?'<div class="srcs">'+opts.map(o=>'<button class="src'+(ui.src===o.b.id?' on':'')+'" data-act="srcPick" data-id="'+o.b.id+'" aria-pressed="'+(ui.src===o.b.id)+'"><b>'+o.t+'</b>'+
+  (opts.length>1?'<div class="srcs">'+opts.map(o=>'<button class="src'+(on(o)?' on':'')+'" data-act="srcPick" data-id="'+o.b.id+'" aria-pressed="'+on(o)+'"><b>'+o.t+'</b>'+
       esc(tinySet(o.b))+'</button>').join('')+'</div>':'')+
   '<div class="srcnote"><span class="grow">'+(src?(src.beanId===b.beanId&&hasRating(src)&&src.id===(bestBrew(b.beanId,b.id)||{b:{}}).b.id?'Tu mejor receta, '+src.rating+'/10':src.beanId===b.beanId?'Como la última vez':'Como la última de todas')+' · '+fdate(src.date):'')+'</span>'+
     (src&&diverged(src)?'<button class="lnk" data-act="useBrew" data-id="'+src.id+'" data-done="1">Usar lo que hice</button>':'')+
@@ -1490,7 +1493,8 @@ function vLive(b){
   h+= !started? '<button class="tapbtn" data-act="startT">Arrancar el tiempo</button>'
     : cur? '<button class="tapbtn" data-act="tap"><span>'+(wd?'Ya vertí':'Hecho')+' ✓<small>toca al terminar'+(wd?' de verter':'')+'</small></span></button>'
     : '<button class="tapbtn" data-act="dd"><span>Terminó de drenar ✓</span></button>';
-  if(started) h+='<button class="btn ghost" data-act="mark" style="align-self:center;margin-top:4px;font-size:14px">＋ marcar algo no planeado</button>';
+  if(started) h+='<div class="row" style="justify-content:center;gap:0;margin-top:4px"><button class="btn ghost" data-act="mark" style="font-size:14px;padding:8px 12px">＋ algo no planeado</button>'+
+    (done.length?'<button class="btn ghost" data-act="leave" style="font-size:14px;padding:8px 12px;color:var(--ink2)">Salir sin parar</button>':'')+'</div>';
   return h+'</div>';
 }
 
@@ -2026,8 +2030,8 @@ const acts={
   fold(d){ ui.fold[d.k]=!ui.fold[d.k]; render(); },
   reveal(){ ui.reveal=true; render(); },
   setUi(d){ if(['homeSort','cafes','rankBy','histF'].includes(d.k)){ ui[d.k]=d.v; ui.histN=HIST_PAGE; render(); } },
-  beanOpen(d){ clearUi(); ui.tab='beans'; ui.beanPage=d.id; ui.beanFrom=null; ui.rateKeep=beanBrews(d.id).filter(b=>!hasRating(b)).map(b=>b.id); render(); },
-  beanBack(){ clearUi(); RT.back=true; render(); },
+  beanOpen(d){ const from=ui.histId?{tab:ui.tab, histId:ui.histId, beanPage:ui.beanPage}:null; clearUi(); ui.tab='beans'; ui.beanPage=d.id; ui.beanFrom=from; ui.rateKeep=beanBrews(d.id).filter(b=>!hasRating(b)).map(b=>b.id); render(); },
+  beanBack(){ const f=ui.beanFrom; clearUi(); ui.beanFrom=null; if(f){ ui.tab=f.tab; ui.histId=f.histId; ui.beanPage=f.beanPage; } RT.back=true; render(); },
   beanFinish(d,elm){ const be=bean(d.id); if(!be) return; if(!be.finished && !armed(elm)) return;
     be.finished=!be.finished; save(); render(); toast(be.finished?'Bolsa terminada':'Bolsa abierta de nuevo'); },
   /* Tocar una bolsa en Inicio: preparación nueva, ya rellena. */
@@ -2123,7 +2127,7 @@ const acts={
     save(); ui.view='done'; ui.syncErr=''; render(); window.scrollTo(0,0); autoPush(); },
   /* Guardar y volver a Inicio: no queda nada más que decidir. Si había una
      predicción, se pasa por «guardado» para poder evaluarla. */
-  saveQuick(){ const b=closeBrew(); b.status='scored'; b.quick=looksQuick(b);
+  saveQuick(){ const b=brew(ui.brewId); if(b.status==='live') closeBrew(); b.status='scored'; b.quick=looksQuick(b);
     if(b.kind!=='externa') S.nextNum=Math.max(S.nextNum, (+b.coffeeNum||0)+1);
     save(); if(b.prediction){ ui.fold={}; ui.view='done'; ui.syncErr=''; render(); } else acts.home(); toast(brewTitle(b)+' guardado ✓'); autoPush(); },
   tasteNow(d){ const b=brew(d.id); clearUi(); ui.tab='brew'; ui.brewId=b.id;
@@ -2168,7 +2172,7 @@ const acts={
   useBrew(d){ const src=brew(d.id); if(!src) return;
     if(!canUse()) acts.newBrew();
     const b=brew(ui.brewId); b.beanId=src.beanId; fillFrom(b, src, !!d.done);
-    ui.pristine=null; save(); ui.recipeFor=null; render(); window.scrollTo(0,0);
+    clearUi(); ui.pristine=null; save(); render(); window.scrollTo(0,0);
     toast((d.done?'Lo que hiciste en ':'Ajustes de ')+brewTitle(src)+(d.done?', copiado':' copiados')); },
   fotoSync(){ toast('Sincronizando fotos…'); fotoSync(true); },
   beanPickOpen(){ ui.beanPick=true; render(); },
