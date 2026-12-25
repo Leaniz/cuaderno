@@ -135,6 +135,11 @@
   .chk{display:flex; align-items:center; gap:9px; margin-top:12px; font-size:14px}
   .chk input{width:20px; height:20px; flex:none}
   .num{font-family:var(--serif); font-size:17px}
+  .grindcard{display:flex; align-items:center; gap:12px}
+  .grindpos{font-family:var(--serif); font-size:44px; line-height:1; min-width:56px; text-align:center; color:var(--accent)}
+  .grindcard .btn{min-width:44px; min-height:44px; font-size:20px; padding:0}
+  .grindhint{font-size:13px; color:var(--ink2); margin-top:6px}
+  .grindhint b{color:var(--accent)}
   .pill{font-size:11px; padding:3px 9px; border-radius:999px; border:1px solid var(--line); color:var(--muted); text-transform:uppercase; letter-spacing:.06em}
   .pill.scored{color:var(--accent); border-color:var(--accent)}
   details.guia{margin-top:8px}
@@ -264,7 +269,7 @@ const RECIPES=[
 ];
 
 /* ---------- estado ---------- */
-const SCHEMA=4;
+const SCHEMA=5;
 let S=loadS();
 let ui={tab:'brew', view:null, brewId:null, histId:null, beanEdit:null, equipEdit:null, editDetail:false,
         histQ:'', histN:20, syncing:false, syncErr:''};
@@ -272,6 +277,12 @@ let RT={int:null, curIdx:-1, c5:false, c0:false, ac:null, wl:null};
 
 function migrate(s){
   s.equip=s.equip||[];
+  /* esquema 5: posición actual de cada molinillo. Se toma de la última
+     preparación propia que lo usó y que llegó a arrancar. */
+  s.equip.forEach(g=>{ if(g.pos!=null || !isGrinder(g)) return;
+    const lb=(s.brews||[]).filter(b=>b.kind!=='externa' && b.status && b.status!=='setup' &&
+      (b.gearIds||[]).includes(g.id) && b.grindSetting).slice(-1)[0];
+    g.pos=lb?String(lb.grindSetting):''; g.posFrom=lb?lb.id:''; });
   (s.beans||[]).forEach(b=>{
     if(b.notes==null) b.notes='';
     /* esquema 2: origen y compra separados */
@@ -320,6 +331,36 @@ const parseT=str=>{ const m=/^(\d+):([0-5]?\d)$/.exec((str||'').trim()); return 
 const today=()=>new Date().toISOString().slice(0,10);
 const dpr=(roast,d)=>{ if(!roast) return null; return Math.round((new Date(d||today())-new Date(roast))/86400000); };
 const isQuick=b=>b.status==='scored' && !!b.quick;
+/* --- posición del molinillo ---
+   El Comandante no tiene números: la posición hay que recordarla. Cada
+   molinillo guarda `pos` (dónde está ahora) y `posFrom` (el id de la
+   preparación que lo dejó ahí, o 'manual'). */
+/* Declaración de función (no const): migrate() la usa al cargar, antes de
+   que se ejecuten las const de más abajo. */
+function isGrinder(g){ return !!g && String(g.type||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().startsWith('molin'); }
+const grindersOf=b=>(b.gearIds||[]).map(gear).filter(isGrinder);
+const numOrNull=v=>{ const n=parseFloat(String(v==null?'':v).replace(',','.')); return isNaN(n)?null:n; };
+function setGrindPos(b){ if(!b.grindSetting && b.grindSetting!==0) return;
+  grindersOf(b).forEach(g=>{ g.pos=String(b.grindSetting); g.posFrom=b.id; }); }
+/* Al corregir una preparación ya hecha: solo mueve la posición si esa
+   preparación es la que la fijó. */
+function fixGrindPos(b){ if(!b.grindSetting && b.grindSetting!==0) return;
+  grindersOf(b).forEach(g=>{ if(g.posFrom===b.id) g.pos=String(b.grindSetting); }); }
+function grindFromTxt(g){
+  if(g.posFrom==='manual') return 'ajustado a mano';
+  const b=brew(g.posFrom); return b? 'desde '+brewTitle(b)+' · '+b.date : '';
+}
+/* Texto de ayuda en la preparación: dónde está el molinillo y cuánto girar. */
+function grindHint(b){
+  return grindersOf(b).filter(g=>g.pos).map(g=>{
+    const a=numOrNull(g.pos), t=numOrNull(b.grindSetting);
+    let mv='';
+    if(a!=null && t!=null){ const d=Math.round((t-a)*100)/100;
+      mv= d===0? ' · <b>no lo muevas</b>'
+        : ' → gira <b>'+(d>0?'+':'−')+String(Math.abs(d)).replace('.',',')+' clic'+(Math.abs(d)===1?'':'s')+'</b> ('+(d>0?'más grueso':'más fino')+')'; }
+    return esc(g.name)+' está en <b>'+esc(g.pos)+'</b>'+mv;
+  }).join('<br>');
+}
 const scoredOf=bid=>S.brews.filter(b=>b.beanId===bid && bid && b.status==='scored' && hasScores(b));
 const norm=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -520,6 +561,16 @@ function render(){
 function vStart(){
   const open=S.brews.filter(b=>b.status!=='scored');
   let h='<h2>¿Listo para preparar?</h2>';
+  S.equip.filter(isGrinder).forEach(g=>{
+    const n=numOrNull(g.pos);
+    h+='<div class="card grindcard"><div class="grindpos">'+(g.pos?esc(g.pos):'¿?')+'</div>'+
+       '<div class="grow"><b>'+esc(g.name)+'</b><div class="small">'+
+       (g.pos? 'Posición actual'+(n!=null?' (clics)':'')+(grindFromTxt(g)?' · '+grindFromTxt(g):'')
+             : 'Posición desconocida — ponla en Equipo')+'</div></div>'+
+       (n!=null? '<button class="btn" data-act="grindAdj" data-id="'+g.id+'" data-d="-1" aria-label="Un clic menos">−</button>'+
+                 '<button class="btn" data-act="grindAdj" data-id="'+g.id+'" data-d="1" aria-label="Un clic más">＋</button>' : '')+
+       '</div>';
+  });
   if(!S.beans.length) h+='<div class="card small">Aún no hay granos — añade tu primera bolsa en la pestaña <b>Granos</b>.</div>';
   h+='<button class="btn primary block" data-act="newBrew" style="min-height:64px;font-size:18px">＋ Nueva preparación</button>'+
      '<button class="btn block" data-act="newExt" style="margin-top:8px">＋ Cata externa (cafetería, drip bag, café ajeno…)</button>';
@@ -588,6 +639,7 @@ function vSetup(b){
     '<label class="f">Equipo usado (toca para marcar)</label>'+gearChips(b)+
     '<div class="row"><div class="grow"><label class="f">Método</label><input type="text" value="'+esc(b.method)+'" data-bind="method"></div>'+
     '<div style="width:120px"><label class="f">Ajuste molienda</label><input type="text" inputmode="decimal" value="'+esc(b.grindSetting)+'" data-bind="grindSetting"></div></div>'+
+    '<div class="grindhint" id="grindhint">'+grindHint(b)+'</div>'+
     '<div class="row"><div class="grow"><label class="f">Agua (perfil)</label><input type="text" value="'+esc(b.waterProfile)+'" data-bind="waterProfile"></div>'+
     '<div style="width:100px"><label class="f">Temp °C</label><input type="text" inputmode="decimal" value="'+esc(b.temp)+'" data-bind="temp" placeholder="opc."></div></div>'+
     '<div class="row"><div class="grow"><label class="f">Dosis g</label><input id="inpDose" type="number" inputmode="decimal" step="0.1" value="'+b.dose+'" data-bind="dose" data-num></div>'+
@@ -1004,6 +1056,8 @@ function vEquip(){
     '<label class="f">Tipo</label><input type="text" list="eqtypes" value="'+esc(g.type)+'" data-ebind="type" placeholder="Molinillo, Dripper, Filtros… o lo que sea">'+
     '<datalist id="eqtypes">'+typeOpts+'</datalist>'+
     '<label class="f">Nombre *</label><input type="text" value="'+esc(g.name)+'" data-ebind="name" placeholder="Comandante C40 MK4 · V60 02 plástico · Filtros Hario blancos…">'+
+    (isGrinder(g)? '<label class="f">Posición actual (clics desde cero)</label><input type="text" inputmode="decimal" value="'+esc(g.pos)+'" data-ebind="pos" placeholder="p. ej. 26">'+
+       '<div class="muted">Se actualiza sola al arrancar una preparación con este molinillo. Cámbiala aquí si lo mueves sin preparar (limpieza, recalibrado…).</div>' : '')+
     '<label class="f">Notas (compra, calibración, rangos que usas…)</label><textarea data-ebind="notes" rows="3">'+esc(g.notes)+'</textarea>'+
     '</div><div class="row" style="margin-top:12px"><button class="btn" data-act="equipCancel">Cancelar</button>'+
     (g.id?'<button class="btn danger" data-act="equipDel" data-id="'+g.id+'">Borrar</button>':'')+
@@ -1018,7 +1072,7 @@ function vEquip(){
       h+='<h3>'+esc(t)+'</h3><div class="card" style="padding:4px 14px">'+byType[t].map(g=>{
         const n=S.brews.filter(x=>(x.gearIds||[]).includes(g.id)).length;
         return '<div class="beanline"><div><b>'+esc(g.name)+'</b>'+
-        '<div class="small">'+n+' preparación'+(n===1?'':'es')+(g.notes?' · '+esc(g.notes):'')+'</div></div>'+
+        '<div class="small">'+(isGrinder(g)&&g.pos?'ahora en '+esc(g.pos)+' · ':'')+n+' preparación'+(n===1?'':'es')+(g.notes?' · '+esc(g.notes):'')+'</div></div>'+
         '<button class="btn" data-act="equipEdit" data-id="'+g.id+'">Editar</button></div>';
       }).join('')+'</div>';
     }
@@ -1270,7 +1324,7 @@ const acts={
   toLive(){ const b=brew(ui.brewId);
     b.plan=b.plan.filter(p=>p.label && p.label.trim());
     b.events=b.plan.map(p=>({label:p.label, targetW:p.targetW, startT:p.startT, endT:p.endT, actualT:null, actualW:null}));
-    b.status='live'; save(); ui.view='live'; render(); },
+    b.status='live'; setGrindPos(b); save(); ui.view='live'; render(); },
   extToTaste(){ const b=brew(ui.brewId); b.status='brewed';
     b.blind = scoredOf(b.beanId).filter(x=>x.id!==b.id).length>0 || !!(bean(b.beanId)||{}).bagNotes;
     save(); ui.view='taste'; render(); },
@@ -1312,7 +1366,7 @@ const acts={
   histMore(){ ui.histN=(ui.histN||HIST_PAGE)+HIST_PAGE;
     const el=document.getElementById('histlist'); if(el) el.innerHTML=histList(); else render(); },
   editDetail(){ ui.editDetail=true; render(); window.scrollTo(0,0); },
-  saveDetail(){ ui.editDetail=false; save(); render(); window.scrollTo(0,0); autoPush(); },
+  saveDetail(){ const b=brew(ui.brewId||ui.histId); if(b) fixGrindPos(b); ui.editDetail=false; save(); render(); window.scrollTo(0,0); autoPush(); },
   delBrew(d,elm){ if(!armed(elm)) return;
     S.brews=S.brews.filter(x=>x.id!==d.id); save(); ui.histId=null; render(); toast('Registro borrado'); },
   beanNew(){ ui.beanEdit={id:null,name:'',roaster:'',producer:'',origin:'',altitude:'',variety:'',process:'',roastDate:'',
@@ -1329,11 +1383,15 @@ const acts={
     save(); ui.beanEdit=null; render(); },
   beanDel(d,elm){ if(!armed(elm)) return;
     S.beans=S.beans.filter(b=>b.id!==d.id); save(); ui.beanEdit=null; render(); toast('Grano borrado'); },
+  grindAdj(d){ const g=gear(d.id), n=numOrNull(g&&g.pos); if(n==null) return;
+    g.pos=String(Math.round((n+(+d.d))*100)/100); g.posFrom='manual'; save(); render(); },
   equipNew(){ ui.equipEdit={id:null,type:'',name:'',notes:''}; render(); },
   equipEdit(d){ ui.equipEdit=JSON.parse(JSON.stringify(gear(d.id))); render(); },
   equipCancel(){ ui.equipEdit=null; render(); },
   equipSave(){ const e=ui.equipEdit; if(!e.name||!e.name.trim()){ toast('Ponle un nombre.'); return; }
     if(!e.type||!e.type.trim()) e.type='Otro';
+    if(isGrinder(e)){ const old=e.id?gear(e.id):null; if(e.pos==null) e.pos='';
+      e.pos=String(e.pos).trim(); if(!old || String(old.pos||'')!==e.pos) e.posFrom=e.pos?'manual':''; }
     if(e.id){ const i=S.equip.findIndex(g=>g.id===e.id); S.equip[i]=e; }
     else { e.id=uid(); S.equip.push(e); }
     save(); ui.equipEdit=null; render(); },
@@ -1412,6 +1470,7 @@ document.addEventListener('input',ev=>{
   const b=brew(ui.brewId||ui.histId); if(!b) return;
   let v=t.value; if('num' in t.dataset){ v=parseFloat(v); if(isNaN(v)) v=null; }
   setPath(b, t.dataset.bind, v); save();
+  if(t.dataset.bind==='grindSetting'){ const gh=document.getElementById('grindhint'); if(gh) gh.innerHTML=grindHint(b); }
   if(t.dataset.bind==='dose' && b.dose>0 && b.ratio>0){ b.water=r1(b.dose*b.ratio);
     const w=document.getElementById('inpWater'); if(w) w.value=b.water; save(); }
   if(t.dataset.bind==='ratio' && b.dose>0 && b.ratio>0){ b.water=r1(b.dose*b.ratio);
@@ -1433,7 +1492,7 @@ document.addEventListener('change',ev=>{
 });
 
 /* ---------- service worker ---------- */
-const APP_VERSION='v5.3';
+const APP_VERSION='v5.4';
 let swWaiting=null;
 function updateApp(){
   if(swWaiting){ swWaiting.postMessage({type:'SKIP_WAITING'}); }

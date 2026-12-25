@@ -8,10 +8,38 @@ A self-contained PWA for logging coffee brews on a phone. Guided pour timer, 8-a
 
 Everything lives in `index.html`. No bundler, no node_modules, no build.
 
-- **State**: `localStorage` key `cuaderno-v1` holds all data (beans, equipment, brews). Sync credentials are in a separate `cuaderno-sync` key (never exported).
+- **State**: `localStorage` key `cuaderno-v1` holds all data in one object `S` (see Data Model). Sync credentials are in a separate `cuaderno-sync` key (never exported).
+- **Views**: `render()` picks a view function from `ui.tab` and `ui.view`. A brew moves through `setup` → `live` → `weights` → `taste` or `quick` → `done`. An external tasting uses `setupExt` and skips the timer. Button handlers live in one actions object and are bound through `data-act`; inputs write to the record through `data-bind`.
 - **Service worker** (`sw.js`): cache-first for offline support. Bump the `CACHE` version string in `sw.js` whenever `index.html` changes — this triggers the update banner in the app.
 - **Manifest** (`manifest.json`): PWA metadata for Add to Home Screen.
 - **Icons**: `icon-192.png` and `icon-512.png` — generated from Python script, simple green cup.
+
+## Data Model
+
+`S` is `{beans, equip, brews, nextNum, schema, updatedAt}`. `SCHEMA` is the current schema number (5). The schema history is in `backups/LEEME.md`.
+
+**Brew** (`S.brews[]`):
+
+- `kind`: `'propia'` (brewed at home, has a `coffeeNum` and a `beanId`) or `'externa'` (tasted elsewhere: no `coffeeNum`, no `beanId`, and `lugar` + `cafeTexto` describe the place and the coffee as free text). Use `brewTitle(b)` for the display name.
+- `status`: `setup` → `live` → `brewed` → `scored`.
+- `quick`: `true` when the brew was closed with no tasting at all (`looksQuick`). Use `isQuick(b)` and `hasScores(b)`; do not assume a scored brew has a radar.
+- Recipe: `method`, `dose`, `ratio`, `water`, `temp`, `grindSetting`, `waterProfile`, `gearIds`.
+- Timer: `plan[]` (the target pours) and `events[]` (the same steps with `actualT`), each step `{label, targetW, startT, endT}`; plus `startedAt`, `endedAt`, `drawdownT`.
+- Tasting: `scores` (the 8 `AXES`, or `null`), `desc` (the 5 `DESCS` texts in sensory order), `wheel[]` (flavour words from `WHEEL`), `notes`, `blind`.
+- `prediction` is written in setup and locked when the timer starts; `predictionReview` is written after tasting.
+
+**Bean** (`S.beans[]`): name, `roaster`, `producer`, `origin`, `altitude`, roast date, bag `notes`, and purchase data (`channel`, `buyDate`, `price`, `currency`, `bagWeight`). `beanRemain()` estimates the grams left from `bagWeight` minus the doses of `propia` brews plus `adjustG`. `finished` hides the bean from new brews.
+
+**Equipment** (`S.equip[]`): `{id, type, name, notes}`. A grinder (`isGrinder(g)`: the type starts with "molin") also has `pos`, the position it is at now, and `posFrom`, the id of the brew that set it or `'manual'`. The Comandante has no numbers on it, so the home page shows `pos` and the setup view shows how many clicks to turn (`grindHint`). `toLive()` sets `pos` from the brew's `grindSetting`; `saveDetail()` corrects it only when that brew is the one in `posFrom`. `isGrinder` is a function declaration because `migrate()` calls it at load time, before the `const` helpers below it exist — anything `migrate()` uses must be defined above `let S=loadS()` or be hoisted, since `loadS()` swallows the error and returns an empty state.
+
+**Changing the data model**: add the new field to `newBrew()` **and** `newExt()` (or the bean/equipment form), add an additive default to `migrate()`, and bump `SCHEMA` plus the table in `backups/LEEME.md` when old data needs a rewrite. `migrate()` must keep accepting every older backup.
+
+`coffeeNum` is not guaranteed unique: two brews share number 101, and this is left as is. Use `id` as the key.
+
+## Repository Layout
+
+- The repo is **public**. Personal app data goes only in `backups/` (gitignored). `backups/LEEME.md` explains how to take a backup and restore a Gist revision.
+- `cuaderno-ios/` is a separate git repo (`Leaniz/cuaderno-ios`, a native app scaffold), excluded through `.git/info/exclude`. It is not part of the PWA.
 
 ## Deployment
 
@@ -22,6 +50,8 @@ git add -A && git commit -m "..." && git push
 ```
 
 That's the entire deploy process. Wait ~60s for Pages to build.
+
+A push to `main` **is** a release. To push work without publishing it, commit to a version branch (e.g. `v5.4`) and merge it into `main` when Javier says to publish. Prototype a UI change first in `proto/index.html` (a local copy, excluded through `.git/info/exclude`, served with `python3 -m http.server` and loaded with a backup through `proto/load.html`), so Javier can try it before it goes into `index.html`.
 
 ## After Editing index.html
 
@@ -44,8 +74,8 @@ If you forget to bump the SW cache, users won't get the update until the browser
 
 Cloud backup uses GitHub Gist API. The app stores a personal access token (Gist-scoped) and a Gist ID in `cuaderno-sync` localStorage key. On connect, it searches for an existing "Cuaderno" Gist before creating a new one.
 
-Saving a brew (`saveScores`, `saveQuick`, `saveDetail`) fires `autoPush()`, which pushes to the Gist in the background. It's a no-op when no token is stored. `syncPush(true)` is the auto variant: it records the failure in `ui.syncErr` so the just-saved screen can offer a retry instead of silently losing the push. Push still overwrites — it never merges.
+Saving a brew (`saveScores`, `saveQuick`, `saveDetail`) fires `autoPush()`, which pushes to the Gist in the background. It's a no-op when no token is stored. `syncPush(true)` is the auto variant: it records the failure in `ui.syncErr` so the just-saved screen can offer a retry instead of silently losing the push. Push still overwrites — it never merges. `syncPull` also overwrites the local data.
 
 ## Owner
 
-Javier — uses this daily for V60/AeroPress brews. The app is also maintained from the `/Users/javier/Documents/Cafe` knowledge base repo where the original artifact version lives at `output/tools/cuaderno-brew-app.html`. This repo is the production version.
+Javier — uses this daily for V60/AeroPress brews. This repo is the production version. The original artifact version at `/Users/javier/Documents/Cafe/output/tools/cuaderno-brew-app.html` is from July 2026 and far behind; do not copy from it.
