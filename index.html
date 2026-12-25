@@ -13,11 +13,12 @@
   <link rel="icon" href="icon-192.png" type="image/png">
 <style>
   :root{
+    color-scheme:light dark;
     --page:#f6f5f0; --surface:#fdfdfb; --ink:#181510; --ink2:#5b564c; --muted:#706b60;
     --line:#e4e2d9; --hair:rgba(24,21,16,.12);
     --accent:#2e6e4e; --accent-t:#2e6e4e; --accent-ink:#ffffff; --accent-soft:rgba(46,110,78,.12);
     --cur:#2a78d6; --prev1:#1baf7a; --prev2:#eda100;
-    --good:#006300; --warn:#8a5b00; --crit:#d03b3b;
+    --good:#006300; --warn:#8a5b00; --crit:#c23232;
     --serif:ui-serif,"New York",Georgia,serif;
     --sans:-apple-system,system-ui,"Segoe UI",sans-serif;
     --round:ui-rounded,-apple-system,system-ui,sans-serif;
@@ -32,6 +33,7 @@
     }
   }
   :root[data-theme="dark"]{
+    color-scheme:dark;
     --page:#121110; --surface:#1c1a17; --ink:#f1ede4; --ink2:#b6afa2; --muted:#9a9488;
     --line:#2d2a25; --hair:rgba(255,255,255,.12);
     --accent:#357a58; --accent-t:#74c49a; --accent-ink:#ffffff; --accent-soft:rgba(88,164,126,.16);
@@ -39,14 +41,17 @@
     --good:#0ca30c; --warn:#fab219; --crit:#e66767;
   }
   :root[data-theme="light"]{
+    color-scheme:light;
     --page:#f6f5f0; --surface:#fdfdfb; --ink:#181510; --ink2:#5b564c; --muted:#706b60;
     --line:#e4e2d9; --hair:rgba(24,21,16,.12);
     --accent:#2e6e4e; --accent-t:#2e6e4e; --accent-ink:#ffffff; --accent-soft:rgba(46,110,78,.12);
     --cur:#2a78d6; --prev1:#1baf7a; --prev2:#eda100;
-    --good:#006300; --warn:#8a5b00; --crit:#d03b3b;
+    --good:#006300; --warn:#8a5b00; --crit:#c23232;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html,body{margin:0; padding:0}
+  /* iOS escribe la hora en blanco (black-translucent): necesita un fondo oscuro detrás */
+  body::before{content:""; position:fixed; top:0; left:0; right:0; height:env(safe-area-inset-top); background:var(--accent); z-index:60; pointer-events:none}
   body{background:var(--page); color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.45}
   #app{max-width:520px; margin:0 auto; padding:calc(14px + env(safe-area-inset-top)) 16px 96px}
   h2{font-family:var(--serif); font-size:20px; margin:18px 0 10px; text-wrap:balance}
@@ -118,7 +123,7 @@
   table.pt th{font-size:12px; color:var(--muted); text-align:left; padding:4px 6px; border-bottom:1px solid var(--line); font-weight:600}
   table.pt td{padding:7px 6px; border-bottom:1px solid var(--line)}
   .planrow{display:grid; grid-template-columns:1fr 64px 62px 62px 34px; gap:5px; margin-bottom:6px; align-items:center}
-  .planrow input{padding:9px 6px; font-size:14px}
+  .planrow input{min-height:44px; padding:9px 6px; font-size:14px}
   .xbtn{min-height:40px; border-radius:10px; background:transparent; color:var(--crit); font-size:18px; border:1px solid transparent}
   .wbar{height:6px; border-radius:999px; background:var(--line); overflow:hidden; margin:6px 0 3px; max-width:190px}
   .wbar>i{display:block; height:100%; background:var(--accent); border-radius:999px}
@@ -153,7 +158,7 @@
   .rate button{flex:1; min-width:0; min-height:40px; padding:0; border-radius:8px; border:1px solid var(--line); background:var(--surface);
     color:var(--ink2); font:inherit; font-size:14px; font-variant-numeric:tabular-nums}
   .rate button.on{background:var(--accent); color:var(--accent-ink); border-color:transparent; font-weight:700}
-  .rate.sm button{min-height:32px; font-size:12px; border-radius:6px}
+  .rate.sm button{min-height:40px; font-size:12px; border-radius:6px}
   .ratero{display:inline-block; min-width:26px; text-align:center; padding:1px 6px; border-radius:8px; background:var(--accent); color:var(--accent-ink);
     font-weight:700; font-size:13px; font-variant-numeric:tabular-nums}
   .ratero small{font-weight:400; opacity:.8}
@@ -183,7 +188,7 @@
     background:var(--ink); color:var(--page); padding:10px 18px; border-radius:999px; font-size:14px;
     font-weight:600; opacity:0; pointer-events:none; transition:opacity .25s; z-index:100; max-width:88%; text-align:center}
   #toast.show{opacity:1}
-  .btn[data-armed="1"]{background:var(--crit); color:#fff; border-color:transparent}
+  .btn[data-armed="1"]{background:#b82e2e; color:#fff; border-color:transparent}
   .sync-dot{display:inline-block; width:8px; height:8px; border-radius:50%; margin-left:6px; vertical-align:1px}
   .sync-dot.ok{background:var(--good)}
   .sync-dot.stale{background:var(--warn)}
@@ -205,7 +210,7 @@
   .bar.flowbar h1{font-size:19px; text-align:center}
   .icbtn{min-width:44px; min-height:44px; padding:0 8px; border-radius:12px; background:transparent; color:var(--accent-t);
     display:inline-flex; align-items:center; justify-content:center; gap:4px; font-size:15px; font-weight:600; position:relative; white-space:nowrap}
-  .icbtn[data-armed="1"]{background:var(--crit); color:#fff!important; white-space:normal; font-size:12px; line-height:1.1; padding:0 4px; max-width:88px; min-height:48px; justify-content:center!important}
+  .icbtn[data-armed="1"]{background:#b82e2e; color:#fff!important; white-space:normal; font-size:12px; line-height:1.1; padding:0 4px; max-width:88px; min-height:48px; justify-content:center!important}
   .icbtn svg{width:24px; height:24px}
   .icbtn .sync-dot{position:absolute; top:7px; right:5px; margin:0}
   .sub{font-size:14px; color:var(--ink2)}
@@ -251,7 +256,7 @@
   .src b{display:block; color:var(--ink); font-size:14px}
   .src.on{border-color:var(--accent); background:var(--accent-soft); box-shadow:0 0 0 1px var(--accent) inset}
   .srcnote{display:flex; align-items:center; flex-wrap:wrap; gap:0 6px; font-size:13px; color:var(--ink2); margin:2px 2px 6px; min-height:40px}
-  .lnk[data-armed="1"]{background:var(--crit)!important; color:#fff; border-radius:10px; padding:0 12px}
+  .lnk[data-armed="1"]{background:#b82e2e!important; color:#fff; border-radius:10px; padding:0 12px}
   .lnk{background:transparent; color:var(--accent-t); font-size:14px; font-weight:600; min-height:40px; padding:0 4px}
   .dial{background:var(--surface); border:1px solid var(--hair); border-radius:16px; padding:4px 12px}
   .dialrow{display:flex; align-items:center; gap:8px; padding:9px 0; border-top:1px solid var(--line)}
@@ -263,7 +268,7 @@
   .dialrow input{width:78px; min-height:48px; padding:4px; text-align:center; font-family:var(--round); font-size:26px; font-weight:700; border-color:transparent; background:transparent; font-variant-numeric:tabular-nums}
   .dial3{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:9px 0; border-top:1px solid var(--line)}
   .dial3 label{font-size:13px; color:var(--ink2); text-align:center}
-  .dial3 input{padding:6px 4px; text-align:center; font-weight:700; font-size:18px; font-variant-numeric:tabular-nums}
+  .dial3 input{min-height:44px; padding:6px 4px; text-align:center; font-weight:700; font-size:18px; font-variant-numeric:tabular-nums}
   .plan{list-style:none; margin:0; padding:2px 12px; background:var(--surface); border:1px solid var(--hair); border-radius:16px}
   .plan li{display:flex; gap:10px; align-items:baseline; padding:8px 0; border-top:1px solid var(--line); font-variant-numeric:tabular-nums}
   .plan li:first-child{border-top:0}
@@ -299,7 +304,7 @@
   .adj{display:flex; align-items:center; gap:6px; padding:4px 0 10px}
   .adj .btn{min-width:50px; min-height:50px; padding:0; font-size:17px}
   .adj .mid{flex:1; min-width:0; text-align:center; font-size:12px; color:var(--ink2); line-height:1.1}
-  .adj input{width:100%; border:0; background:transparent; text-align:center; font-size:22px; font-weight:700; padding:2px 0; font-variant-numeric:tabular-nums}
+  .adj input{width:100%; min-height:44px; border:0; background:transparent; text-align:center; font-size:22px; font-weight:700; padding:2px 0; font-variant-numeric:tabular-nums}
   .live .tapbtn{min-height:120px; font-size:28px; border-radius:24px}
   .live .tapbtn.start{min-height:168px; font-size:40px; margin-bottom:8px}
   .live .tapbtn.start small{font-size:17px}
@@ -1133,6 +1138,9 @@ async function syncPush(auto){
 }
 
 /* Envío automático al guardar. Si no hay nube configurada no hace nada. */
+const PLAN_PROPIO='Tu plan no es de ninguna receta. Elige una y toca «Aplicar» para cambiarlo.';
+/* Cambios pequeños y seguidos (clics del molino): un solo envío al terminar. */
+function autoPushSoon(){ clearTimeout(RT.pushT); RT.pushT=setTimeout(autoPush, 4000); }
 function autoPush(){
   const sc=loadSync();
   if(!sc.token){ ui.syncErr=''; return; }
@@ -1331,6 +1339,10 @@ function vStart(){
   if(last && daysBetween(last.date)<=1 && (!hasRating(last)||ui.rateKeep.includes(last.id))){ const be=bean(last.beanId);
     h+='<div class="alert"><div class="row"><div class="grow"><b>¿Qué tal estaba?</b><div class="sub">'+[esc(be?be.name:last.cafeTexto), brewTitle(last), fdate(last.date)].filter(Boolean).join(' · ')+'</div></div>'+
       '<button class="lnk" data-act="hist" data-id="'+last.id+'">Abrir ›</button></div>'+starsHtml(last)+'</div>'; }
+  /* Bolsa abierta sin café para otra taza: se pregunta, no se decide sola. */
+  if(!undone.length) S.beans.filter(be=>!be.finished && openDate(be.id) && beanRemain(be)!=null && beanRemain(be)<=3).forEach(be=>{
+    h+='<div class="alert row"><div class="grow"><b>¿Bolsa terminada?</b><div class="sub">'+esc(be.name)+' · quedan '+coma(Math.max(0,beanRemain(be)))+' g</div></div>'+
+      '<button class="btn primary" data-act="beanEmpty" data-id="'+be.id+'">Sí</button></div>'; });
   S.equip.filter(isGrinder).forEach(g=>{ const n=numOrNull(g.pos);
     h+='<div class="grindline"><span class="pos">'+(g.pos?esc(g.pos):'¿?')+'</span><span class="grow sub"><b style="color:var(--ink)">'+esc(g.name)+'</b><br>'+
       (g.pos?'posición actual'+(g.posFrom==='manual'?', a mano':''):'posición desconocida: ponla en Ajustes')+'</span>'+
@@ -1438,8 +1450,8 @@ function vSetup(b){
       '<label>Temp °C<input type="text" inputmode="decimal" value="'+esc(b.temp)+'" data-bind="temp" placeholder="–"></label></div></div>'+
   '<div class="sec"><h2>'+(ri>=0?esc(RECIPES[ri].name):'Plan de vertidas')+'</h2><button class="lnk" data-act="fold" data-k="plan">'+(ui.fold.plan?'Cerrar':'Cambiar')+'</button></div>'+
   (ui.fold.plan? '<div class="card" style="margin-top:0"><div class="row"><select id="recipeSel" class="grow" aria-label="Receta">'+
-      RECIPES.map((r,i)=>'<option value="'+i+'"'+(i===Math.max(0,ri)?' selected':'')+'>'+esc(r.name)+'</option>').join('')+'</select><button class="btn" data-act="applyRecipe">Aplicar</button></div>'+
-      '<div class="muted" id="recipeDesc" style="margin:6px 0 10px">'+esc(RECIPES[Math.max(0,ri)].tip)+'</div>'+
+      (ri<0?'<option value="-1" selected>Plan propio</option>':'')+RECIPES.map((r,i)=>'<option value="'+i+'"'+(i===ri?' selected':'')+'>'+esc(r.name)+'</option>').join('')+'</select><button class="btn" data-act="applyRecipe">Aplicar</button></div>'+
+      '<div class="muted" id="recipeDesc" style="margin:6px 0 10px">'+esc(ri<0?PLAN_PROPIO:RECIPES[ri].tip)+'</div>'+
       '<div class="planrow muted" style="margin-bottom:2px;font-size:12px"><span>Paso</span><span>Hasta g</span><span>Empieza</span><span>Termina</span><span></span></div>'+
       '<div id="planrows">'+planRows(b)+'</div><button class="btn ghost" data-act="addStep">＋ paso</button>'+
       '<div class="muted">Los pesos son la lectura acumulada de la báscula. Si cambias la dosis o el agua, se ajustan solos.</div>'+guia()+'</div>'
@@ -2058,7 +2070,8 @@ const acts={
   beanOpen(d){ const from=ui.histId?{tab:ui.tab, histId:ui.histId, beanPage:ui.beanPage}:null; clearUi(); ui.tab='beans'; ui.beanPage=d.id; ui.beanFrom=from; ui.rateKeep=beanBrews(d.id).filter(b=>!hasRating(b)).map(b=>b.id); render(); },
   beanBack(){ const f=ui.beanFrom; clearUi(); ui.beanFrom=null; if(f){ ui.tab=f.tab; ui.histId=f.histId; ui.beanPage=f.beanPage; } RT.back=true; render(); },
   beanFinish(d,elm){ const be=bean(d.id); if(!be) return; if(!be.finished && !armed(elm)) return;
-    be.finished=!be.finished; save(); render(); toast(be.finished?'Bolsa terminada':'Bolsa abierta de nuevo'); },
+    be.finished=!be.finished; save(); render(); toast(be.finished?'Bolsa terminada':'Bolsa abierta de nuevo'); autoPush(); },
+  beanEmpty(d){ const be=bean(d.id); if(!be) return; be.finished=true; save(); render(); toast('Bolsa terminada'); autoPush(); },
   /* Tocar una bolsa en Inicio: preparación nueva, ya rellena. */
   brewBean(d){ const src=startSource(d.id); acts.newBrew(); const b=brew(ui.brewId);
     b.beanId=d.id; if(src) fillFrom(b, src.b); else planMark(b); ui.pristine=b.id; save(); render(); },
@@ -2104,7 +2117,7 @@ const acts={
     S.brews.push(b); save(); clearUi(); ui.tab='brew'; ui.brewId=b.id; ui.view='setupExt'; ui.pristine=b.id; render();
   },
   applyRecipe(){ const b=brew(ui.brewId); const sel=document.getElementById('recipeSel');
-    const r=RECIPES[+sel.value]; b.plan=r.make(b.dose,b.water); planMark(b); ui.pristine=null; save(); render();
+    const r=RECIPES[+sel.value]; if(!r){ toast('Elige una receta para cambiar el plan.'); return; } b.plan=r.make(b.dose,b.water); planMark(b); ui.pristine=null; save(); render();
     const s2=document.getElementById('recipeSel'); if(s2) s2.value=sel.value;
     const dsc=document.getElementById('recipeDesc'); if(dsc) dsc.textContent=r.tip; },
   addStep(){ const b=brew(ui.brewId); b.plan.push({label:'Vertida', targetW:null, startT:null, endT:null}); planMark(b); ui.pristine=null; save(); render(); },
@@ -2169,7 +2182,7 @@ const acts={
   editDetail(){ ui.editDetail=true; render(); window.scrollTo(0,0); },
   saveDetail(){ const b=curBrew(); if(b) fixGrindPos(b); ui.editDetail=false; save(); render(); window.scrollTo(0,0); autoPush(); },
   delBrew(d,elm){ if(!armed(elm)) return;
-    S.brews=S.brews.filter(x=>x.id!==d.id); save(); ui.histId=null; RT.back=true; render(); toast('Registro borrado'); },
+    S.brews=S.brews.filter(x=>x.id!==d.id); save(); ui.histId=null; RT.back=true; render(); toast('Registro borrado'); autoPush(); },
   beanNew(){ ui.beanEdit={id:null,name:'',roaster:'',producer:'',origin:'',altitude:'',variety:'',process:'',roastDate:'',
     bagWeight:null,price:null,currency:'BOB',channel:'',buyDate:'',adjustG:0,finished:false,bagNotes:'',notes:''}; render(); },
   beanEdit(d){ ui.beanEdit=JSON.parse(JSON.stringify(bean(d.id))); render(); },
@@ -2181,11 +2194,11 @@ const acts={
     delete e._remainInput;
     if(!e.id){ e.id=uid(); fotoCommit('bean',e); S.beans.push(e); }
     else { fotoCommit('bean',e); const i=S.beans.findIndex(b=>b.id===e.id); S.beans[i]=e; }
-    save(); ui.beanEdit=null; RT.back=true; render(); toast('Café guardado ✓'); },
+    save(); ui.beanEdit=null; RT.back=true; render(); toast('Café guardado ✓'); autoPush(); },
   beanDel(d,elm){ if(!armed(elm)) return;
-    S.beans=S.beans.filter(b=>b.id!==d.id); if(FOTOS[fotoKey('bean',d.id)]) fotoRemove(fotoKey('bean',d.id)); save(); ui.beanEdit=null; ui.beanPage=null; render(); toast('Café borrado'); },
+    S.beans=S.beans.filter(b=>b.id!==d.id); if(FOTOS[fotoKey('bean',d.id)]) fotoRemove(fotoKey('bean',d.id)); save(); ui.beanEdit=null; ui.beanPage=null; render(); toast('Café borrado'); autoPush(); },
   grindAdj(d){ const g=gear(d.id), n=numOrNull(g&&g.pos); if(n==null) return;
-    g.pos=String(Math.round((n+(+d.d))*100)/100); g.posFrom='manual'; save(); render(); },
+    g.pos=String(Math.round((n+(+d.d))*100)/100); g.posFrom='manual'; save(); render(); autoPushSoon(); },
   noop(){},
   /* Nota de 0 a 10: tocar la misma otra vez la quita. Se envía a la nube con un
      poco de retraso, para no enviar una vez por toque al valorar varias. */
@@ -2221,10 +2234,10 @@ const acts={
       e.pos=String(e.pos).trim(); if(!old || String(old.pos||'')!==e.pos) e.posFrom=e.pos?'manual':''; }
     if(!e.id){ e.id=uid(); fotoCommit('equip',e); S.equip.push(e); }
     else { fotoCommit('equip',e); const i=S.equip.findIndex(g=>g.id===e.id); S.equip[i]=e; }
-    save(); ui.equipEdit=null; RT.back=true; render(); },
+    save(); ui.equipEdit=null; RT.back=true; render(); autoPush(); },
   equipDel(d,elm){ if(!armed(elm)) return;
     S.equip=S.equip.filter(g=>g.id!==d.id); if(FOTOS[fotoKey('equip',d.id)]) fotoRemove(fotoKey('equip',d.id)); S.brews.forEach(b=>{ b.gearIds=(b.gearIds||[]).filter(x=>x!==d.id); });
-    save(); ui.equipEdit=null; render(); toast('Equipo borrado'); },
+    save(); ui.equipEdit=null; render(); toast('Equipo borrado'); autoPush(); },
   copyAll(){ copyText(JSON.stringify(S)); toast('Datos copiados como JSON — guárdalos en un lugar seguro.'); },
   restore(d,elm){ const t=document.getElementById('restorebox').value.trim(); if(!t){ toast('Pega primero el JSON.'); return; }
     if(!armed(elm)) return;
@@ -2332,7 +2345,7 @@ document.addEventListener('change',ev=>{
   if(t.dataset.bindtime){ const b=curBrew(); if(!b) return;
     setPath(b, t.dataset.bindtime, parseT(t.value)); if(b.status==='setup') planMark(b); save(); return; }
   if(t.id==='recipeSel'){ const dsc=document.getElementById('recipeDesc');
-    if(dsc) dsc.textContent=RECIPES[+t.value].tip; return; }
+    if(dsc) dsc.textContent=RECIPES[+t.value]?RECIPES[+t.value].tip:PLAN_PROPIO; return; }
   if(t.dataset.bbool && ui.beanEdit){ ui.beanEdit[t.dataset.bbool]=t.checked; return; }
   if(t.dataset.bind==='beanId'){ render(); }
 });
